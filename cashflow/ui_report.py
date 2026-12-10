@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from . import config as C
-from .report import Report
+from .report import Report, periods_label
 from .theme import card_grid, clickable, esc, fmt_amd, go_nav, heading, kpi_card
 
 OPEN_KEY, MORE_KEY = "cf_open", "cf_more"
@@ -34,13 +34,15 @@ def set_open(groups: list[str]) -> None:
 # ---------------------------------------------------------------------------
 # HTML pieces
 # ---------------------------------------------------------------------------
-def _amt(v: float, label: str, tot: bool = False) -> str:
-    cls = "zero" if abs(v) < 0.5 else ("neg" if v < 0 else "pos" if tot else "")
-    return f'<div class="cf-amt{" tot" if tot else ""} {cls}" data-l="{esc(label)}">{fmt_amd(v, dash_zero=True)}</div>'
+def _cls(v: float, pos: bool = True) -> str:
+    return "zero" if abs(v) < 0.5 else ("neg" if v < 0 else ("pos" if pos else ""))
 
 
-def _amts(d: dict) -> str:
-    return _amt(d["bank"], "Բանկ") + _amt(d["cash"], "Դրամարկղ") + _amt(d["total"], "Ընդամենը", tot=True)
+def _amts(d) -> str:
+    """Total in bold, with the 🏦 Bank and 💵 Cash parts right under it (visible without expanding)."""
+    return (f'<div class="cf-fig"><div class="cf-tot {_cls(d["total"])}">{fmt_amd(d["total"], dash_zero=True)}</div>'
+            f'<div class="cf-split"><span class="{_cls(d["bank"], False)}">🏦 {fmt_amd(d["bank"], dash_zero=True)}</span>'
+            f'<span class="{_cls(d["cash"], False)}">💵 {fmt_amd(d["cash"], dash_zero=True)}</span></div></div>')
 
 
 def _line(cls: str, name_html: str, d: dict, extra_style: str = "") -> str:
@@ -55,8 +57,9 @@ def _src_pill(rec, multi_bank: bool) -> str:
 
 
 def _detail_html(rows: pd.DataFrame, group: str, multi_bank: bool) -> str:
-    parts = ['<div class="cf-det hd"><div>Վճարող / Շահառու</div><div>Աղբյուր</div><div>Ամսաթիվ</div>'
-             '<div>Նպատակ</div><div style="text-align:right">Գումար</div></div>']
+    """Each transaction as a compact two-line card (no horizontal scrolling on phones).
+    Line 1: payee / item + bold amount.  Line 2: 🏦/💵 badge · date · purpose."""
+    parts = []
     for rec in rows.itertuples(index=False):
         who = rec.vendor or rec.purpose or "—"
         why = rec.purpose if rec.vendor else (rec.cls or "")
@@ -64,10 +67,11 @@ def _detail_html(rows: pd.DataFrame, group: str, multi_bank: bool) -> str:
         cls = "neg" if rec.amount < 0 else "pos"
         refund = '<span class="tag-refund">Հարկերի վերադարձ</span>' if group == "taxes" and rec.amount > 0 else ""
         title = esc(f"{rec.sheet} · տող {rec.row} · {rec.reason or 'առանց կանոնի'}")
+        why_html = f'<span class="why">{esc(why)}</span>' if why else ""
         parts.append(
-            f'<div class="cf-det" title="{title}"><div class="who">{esc(who)}{refund}</div>{_src_pill(rec, multi_bank)}'
-            f'<div class="when">{when}</div><div class="why">{esc(why)}</div>'
-            f'<div class="amt {cls}">{fmt_amd(rec.amount)}</div></div>')
+            f'<div class="cf-tx" title="{title}"><div class="l1"><span class="who">{esc(who)}{refund}</span>'
+            f'<span class="amt {cls}">{fmt_amd(rec.amount)}</span></div>'
+            f'<div class="l2">{_src_pill(rec, multi_bank)}<span class="when">{when}</span>{why_html}</div></div>')
     return "".join(parts)
 
 
@@ -80,33 +84,45 @@ def _card(html: str) -> None:
         st.markdown(html, unsafe_allow_html=True)
 
 
+def _group_cols(rep: Report, key: str) -> dict:
+    if key in rep.groups.index:
+        r = rep.groups.loc[key]
+        return {"bank": float(r["bank"]), "cash": float(r["cash"]), "total": float(r["total"])}
+    return {"bank": 0.0, "cash": 0.0, "total": 0.0}
+
+
+def _split_foot(d: dict) -> str:
+    return (f'<span class="prev">🏦 Բանկ {fmt_amd(d["bank"])}</span>'
+            f'<span class="prev">💵 Դրամարկղ {fmt_amd(d["cash"])}</span>')
+
+
 def kpis(rep: Report) -> None:
-    op_in, op_out = rep.blocks.get("in", {"total": 0}), rep.blocks.get("op", {"total": 0})
-    net = rep.closing_calc["total"] - rep.opening["total"]
-    rec_pill = ('<span class="pill good">✓ Հաշտեցված է</span>' if rep.reconciled
-                else f'<span class="pill bad">Δ {fmt_amd(rep.diff["total"])}</span>')
-
-    def foot(d: dict) -> str:
-        return (f'<span class="prev">🏦 {fmt_amd(d["bank"])}</span>'
-                f'<span class="prev">💵 {fmt_amd(d["cash"])}</span>')
-
+    """5 cards (Opening · Sales · Operating expenses · CapEx · Closing) + full-width net cash flow strip."""
+    sales = _group_cols(rep, "sales")
+    capex = _group_cols(rep, "capex")
+    expenses = rep.blocks.get("op", {"bank": 0.0, "cash": 0.0, "total": 0.0})
+    diff = rep.diff["total"]
+    badge = ('<span class="pill good">✓ Δ 0 ֏</span>' if rep.reconciled
+             else f'<span class="pill bad">Δ {fmt_amd(diff)}</span>')
+    net = {k: rep.closing_calc[k] - rep.opening[k] for k in ("bank", "cash", "total")}
     with card_grid("kpi"):
-        _card(kpi_card("Սկզբնական մնացորդ", rep.opening["total"], variant="hero", foot=foot(rep.opening)))
-        _card(kpi_card("Գործառնական մուտքեր", op_in["total"], "#16A34A", foot=foot(op_in)))
-        _card(kpi_card("Գործառնական ելքեր", op_out["total"], "#F59E0B", foot=foot(op_out)))
-        _card(kpi_card("Վերջնական մնացորդ", rep.closing_stated["total"], "#6366F1",
-                             foot=foot(rep.closing_stated) + rec_pill))
-        loss = " loss" if net < 0 else ""
+        _card(kpi_card("Սկզբնական մնացորդ", rep.opening["total"], variant="hero", foot=_split_foot(rep.opening)))
+        _card(kpi_card("Վաճառքից մուտքեր", sales["total"], "#16A34A", foot=_split_foot(sales)))
+        _card(kpi_card("Ընդամենը ծախսեր", expenses["total"], "#F59E0B", foot=_split_foot(expenses),
+                       pill="առանց CapEx"))
+        _card(kpi_card("CapEx (Կապիտալ ծախսեր)", capex["total"], "#6366F1", foot=_split_foot(capex)))
+        _card(kpi_card("Վերջնական մնացորդ", rep.closing_stated["total"], "#0EA5E9", variant="close",
+                       foot=_split_foot(rep.closing_stated), pill_html=badge))
+        loss = " loss" if net["total"] < 0 else ""
         _card(
-            f'<div class="kpi net{loss}"><span class="goal-tag">Զուտ դրամական հոսք</span>'
-            f'<div class="lbl"><span>Մնացորդի փոփոխություն ժամանակաշրջանում</span></div>'
-            f'<div class="val">{fmt_amd(net, sign=True)}</div>'
-            f'<div class="foot"><span class="prev">Գործառնական՝ {fmt_amd(op_in["total"] + op_out["total"], sign=True)} · '
-            f'Ֆինանսավորում/CapEx՝ {fmt_amd(rep.blocks.get("fin", {"total": 0})["total"], sign=True)}</span></div></div>')
+            f'<div class="kpi net strip{loss}"><span class="goal-tag">Զուտ դրամական հոսք</span>'
+            f'<div class="lbl"><span>Մնացորդի փոփոխություն · {esc(periods_label(rep.periods))}</span></div>'
+            f'<div class="val">{fmt_amd(net["total"], sign=True)}</div>'
+            f'<div class="foot">{_split_foot(net)}</div></div>')
     if rep.n_unclassified:
         with st.container(key="spotlight"):
-            st.button(f"❓ {rep.n_unclassified} չդասակարգված գործարք · անցնել ստուգման →", key="go_review",
-                      on_click=go_nav, args=("review",))
+            st.button(f"❓ {rep.n_unclassified} չդասակարգված գործարք (մուտք և ելք) · անցնել ստուգման →",
+                      key="go_review", on_click=go_nav, args=("review",))
 
 
 # ---------------------------------------------------------------------------
@@ -122,8 +138,8 @@ def statement(rep: Report) -> None:
         st.button("⊖ Փակել բոլորը", key="cf_close_all", on_click=set_open, args=([],))
 
     with st.container(key="cftable"):
-        st.markdown('<div class="cf-colhead cf-grid"><div>Հոդված / Խումբ</div><div>Բանկ</div><div>Դրամարկղ</div>'
-                    '<div>Ընդամենը</div></div>', unsafe_allow_html=True)
+        st.markdown('<div class="cf-colhead cf-grid"><div>Հոդված / Խումբ</div>'
+                    '<div style="text-align:right">Ընդամենը · 🏦 Բանկ · 💵 Դրամարկղ</div></div>', unsafe_allow_html=True)
         st.markdown(_line("cf-bal", "🏁 Սկզբնական մնացորդ", rep.opening), unsafe_allow_html=True)
 
         for block, title, sub in C.BLOCKS:
@@ -138,8 +154,8 @@ def statement(rep: Report) -> None:
                 is_open = g in open_set
                 code = f'<span class="code">{esc(meta["pl"])}</span>' if meta["pl"] else ""
                 alias = f'<span class="al">· {esc(meta["alias"])}</span>' if meta["alias"] else ""
-                name = (f'<span class="chev">▶</span>{code}<span class="nm">{meta["icon"]} {esc(meta["label"])}{alias}</span>'
-                        f'<span class="cnt">{int(row["n"])}</span>')
+                name = (f'<span class="chev">▶</span>{code}<span class="nm">{meta["icon"]} {esc(meta["label"])}'
+                        f'<span class="cnt">{int(row["n"])}</span>{alias}</span>')
                 html_row = (f'<div class="cf-row cf-grid{" open" if is_open else ""}" style="--accent:{accent}">'
                             f'<div class="cf-name">{name}</div>{_amts(row)}</div>')
                 clickable(f"grp_{g}", html_row, toggle, (OPEN_KEY, g))
@@ -155,10 +171,13 @@ def statement(rep: Report) -> None:
         st.markdown(_line("cf-bal", "Վերջնական մնացորդ (հաշվարկված)", rep.closing_calc), unsafe_allow_html=True)
         st.markdown(_line("cf-bal", "🏁 Վերջնական մնացորդ (քաղվածքներից)", rep.closing_stated), unsafe_allow_html=True)
         diff = rep.diff
-        cells = "".join(
-            f'<div class="cf-amt"><span class="cf-check {"ok" if abs(diff[k]) < 1 else "bad"}">'
-            f'{"✓ 0 ֏" if abs(diff[k]) < 1 else "Δ " + fmt_amd(diff[k])}</span></div>' for k in ("bank", "cash", "total"))
-        st.markdown(f'<div class="cf-bal cf-grid"><div class="cf-name">Հաշտեցում (քաղվածք − հաշվարկ)</div>{cells}</div>',
+        def chip(k: str, icon: str = "") -> str:
+            ok = abs(diff[k]) < 1
+            return (f'<span class="cf-check {"ok" if ok else "bad"}">{icon}'
+                    f'{"Δ 0 ֏" if ok else "Δ " + fmt_amd(diff[k])}</span>')
+        st.markdown(f'<div class="cf-bal cf-grid"><div class="cf-name">Հաշտեցում (քաղվածք − հաշվարկ)</div>'
+                    f'<div class="cf-fig"><div class="cf-tot">{chip("total")}</div>'
+                    f'<div class="cf-split">{chip("bank", "🏦 ")}{chip("cash", "💵 ")}</div></div></div>',
                     unsafe_allow_html=True)
 
 
