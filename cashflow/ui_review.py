@@ -8,13 +8,16 @@ import pandas as pd
 import streamlit as st
 
 from . import config as C
-from .classifier import STARTER_RULES, classify, suggest_keyword, unrecognized_queue
+from .classifier import STARTER_RULES, STARTER_VERSION, classify, suggest_keyword, unrecognized_queue
 from .report import Report, periods_label
 from .rules_store import KINDS, MATCHES, SCOPES_BRAND, SCOPES_DIR, SCOPES_SRC, RulesStore
 from .textnorm import norm, vendor_key
 from .theme import esc, fmt_amd, heading
 
 GROUP_KEYS = [g for g in C.GROUPS if g != C.UNCLASSIFIED]
+INFLOW_KEYS = C.INFLOW_GROUPS + [g for g in GROUP_KEYS if g not in C.INFLOW_GROUPS]
+_INFLOW_ONLY = ["sales", "tips", "other_income", "tax_refund", "loan_return_in"]
+OUTFLOW_KEYS = [g for g in GROUP_KEYS if g not in _INFLOW_ONLY] + _INFLOW_ONLY
 LABEL_OF = {g: C.group_option(g) for g in C.GROUPS}
 KEY_OF = {v: k for k, v in LABEL_OF.items()}
 SRC_LBL = {"any": "Բոլորը", "bank": "🏦 Բանկ", "cash": "💵 Դրամարկղ"}
@@ -67,27 +70,33 @@ def _save_queue_item(store: RulesStore, h: str, vendor: str, purpose: str, fps: 
 
 def unrecognized(store: RulesStore, txns: pd.DataFrame) -> None:
     q = unrecognized_queue(txns)
-    heading("1. Չճանաչված գործարքներ", f"{len(q)} խումբ · {int(q['rows'].sum()) if not q.empty else 0} տող")
+    n_in = int((q["direction"] == "in").sum()) if not q.empty else 0
+    heading("1. Չճանաչված գործարքներ · Needs your input",
+            f"{len(q)} խումբ · {int(q['rows'].sum()) if not q.empty else 0} տող · {n_in} մուտք · {len(q) - n_in} ելք")
     if q.empty:
         st.success("Բոլոր գործարքները դասակարգված են 🎉")
         return
     limit = st.session_state.get("q_limit", 20)
     for i, r in q.head(limit).iterrows():
-        h = _h(vendor_key(r["vendor"]), norm(r["purpose"]))
-        direction = "in" if r["total"] > 0 else "out"
+        direction = r["direction"]
+        h = _h(direction, vendor_key(r["vendor"]), norm(r["purpose"]))
+        dir_tag = ('<span class="dir in">⬇ ՄՈՒՏՔ (Inflow)</span>' if direction == "in"
+                   else '<span class="dir out">⬆ ԵԼՔ (Outflow)</span>')
         with st.container(key=f"q_{h}"):
             amt_cls = "neg" if r["total"] < 0 else "pos"
             src = " · ".join(SRC_LBL.get(s, s) for s in r["sources"].split(","))
             brands = ", ".join(C.BRANDS[b]["label"] for b in r["brand"].split(",") if b in C.BRANDS)
             st.markdown(
-                f'<div class="q-head"><div><div class="q-who">{esc(r["vendor"] or "— առանց գործընկերոջ —")}</div>'
+                f'<div class="q-head"><div>{dir_tag}<div class="q-who">{esc(r["vendor"] or "— առանց գործընկերոջ —")}</div>'
                 f'<div class="q-why">{esc(r["purpose"] or "—")}</div>'
                 f'<div class="q-meta">{int(r["rows"])} տող · {esc(src)} · {esc(brands)}</div></div>'
                 f'<div class="q-amt {amt_cls}">{fmt_amd(r["total"])}</div></div>', unsafe_allow_html=True)
             c1, c2, c3 = st.columns([1.6, 1.6, 1], gap="small", vertical_alignment="bottom")
             with c1:
-                st.selectbox("Խումբ", GROUP_KEYS, index=None, key=f"qg_{h}", format_func=C.group_option,
-                             placeholder="Ընտրեք ծախսի/մուտքի խումբը…")
+                st.selectbox("Մուտքի խումբ" if direction == "in" else "Ծախսի խումբ",
+                             INFLOW_KEYS if direction == "in" else OUTFLOW_KEYS, index=None, key=f"qg_{h}",
+                             format_func=C.group_option,
+                             placeholder="Ընտրեք մուտքի խումբը…" if direction == "in" else "Ընտրեք ծախսի խումբը…")
                 st.checkbox("Միայն այս բրենդի համար", key=f"qb_{h}", disabled="," in r["brand"])
             with c2:
                 modes = ["vendor", "keyword"] if r["vendor"] else ["keyword"]
@@ -318,7 +327,7 @@ def render_rulebook(store: RulesStore, sample_txns: pd.DataFrame) -> None:
     b2.download_button("⬇️ Արտահանել .xlsx", store.export_xlsx(), file_name="cashflow_rules_backup.xlsx",
                        width="stretch", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     if b3.button("↺ Վերականգնել մեկնարկային կանոնները", key="rb_restore", width="stretch"):
-        n = store.seed_starters(STARTER_RULES, force=True)
+        n = store.seed_starters(STARTER_RULES, force=True, version=STARTER_VERSION)
         _toast(f"Վերականգնվել է {n} մեկնարկային կանոն")
         st.rerun()
 
