@@ -201,7 +201,8 @@ def find_header(rows: list[list], limit: int = 80) -> tuple[int | None, str | No
             continue
         cs, bs = _score(cells, CASH_KEYS), _score(cells, BANK_KEYS)
         joined = " | ".join(cells)
-        if cs >= 4 and ("գործարքի անվանում" in joined or "գումարի մուտք" in joined or "գումարի ելք" in joined):
+        cash_core = ("գործարքի անվանում" in joined or "գումարի մուտք" in joined or "գումարի ելք" in joined)
+        if cash_core and (cs >= 4 or ("ամսաթիվ" in joined and "մնացորդ" in joined)):
             return r, "cash"
         if bs >= 4 and bs > best[2]:
             best = (r, "bank", bs)
@@ -241,16 +242,17 @@ CASH_SPEC = [
 ]
 
 
-def _value_after_label(rows: list[list], r: int, c: int, label: str) -> float | None:
-    raw = cell_text(rows[r][c])
-    tail = norm(raw).split(label, 1)[-1]
-    m = NUM_IN_TEXT_RE.search(tail)
-    if m and any(ch.isdigit() for ch in m.group(0)):
-        return to_number(m.group(0))
+def _value_after_label(rows: list[list], r: int, c: int, label: str = "") -> float | None:
+    """Amount for a metadata label such as «Սկզբնական մնացորդ 01/08/2026-ով».
+
+    The label cell itself is never parsed (it carries a date, which used to come out as 1 ֏ / 31 ֏):
+    the amount is the first numeric cell to the right on the same row (columns B..G and beyond),
+    falling back to the cell directly below the label.
+    """
     for v in rows[r][c + 1:]:
         if is_number(v):
             return to_number(v)
-    for rr in (r + 1, r + 2):
+    for rr in (r + 1,):
         if rr < len(rows) and c < len(rows[rr]) and is_number(rows[rr][c]):
             return to_number(rows[rr][c])
     return None
@@ -269,7 +271,7 @@ def _scan_metadata(rows: list[list], skip: set[int]) -> dict:
                 if lbl in t and meta["opening"] is None:
                     meta["opening"] = _value_after_label(rows, r, c, lbl)
             for lbl in CLOSING_WORDS:
-                if lbl in t and meta["closing"] is None:
+                if lbl in t and "հասանելի" not in t and meta["closing"] is None:
                     meta["closing"] = _value_after_label(rows, r, c, lbl)
             if meta["account"] is None and ("հաշիվ" in t or "account" in t or "հ/հ" in t):
                 for cand in [cell_text(v)] + [cell_text(x) for x in row[c + 1:c + 4]]:
@@ -334,6 +336,9 @@ def parse_bank_sheet(rows: list[list], hdr: int) -> tuple[list[dict], dict]:
 def parse_cash_sheet(rows: list[list], hdr: int) -> tuple[list[dict], dict]:
     header = [norm(cell_text(v)) for v in rows[hdr]]
     cols = _map_columns(header, CASH_SPEC)
+    if any(k not in cols for k in ("in", "out", "bal")) and hdr + 1 < len(rows):
+        for k, v in _map_columns([norm(cell_text(v)) for v in rows[hdr + 1]], CASH_SPEC).items():
+            cols.setdefault(k, v)  # two-row header (Գումար → մուտք | ելք)
     items, opening, closing, last_date, started = [], None, None, None, False
     for r in range(hdr + 1, len(rows)):
         row = rows[r]
@@ -347,8 +352,8 @@ def parse_cash_sheet(rows: list[list], hdr: int) -> tuple[list[dict], dict]:
         has_bal = is_number(bal_raw)
         if not in_v and not out_v:
             # Pre-transaction «Մնացորդ» row → opening cash balance.
-            if has_bal and not started and opening is None:
-                opening = to_number(bal_raw)
+            if has_bal and not started:
+                opening = to_number(bal_raw)  # keeps the one right above the first transaction
             elif has_bal and started:
                 closing = to_number(bal_raw)
             if d is not None:
@@ -418,6 +423,8 @@ def parse_workbook(content: bytes, source: str = "") -> CashFlowData:
         data.issues.append(f"Ֆայլը չհաջողվեց բացել ({exc}).")
         return data
     all_items, bal_rows, seen = [], [], Counter()
+    # Pass 1: find header, sheet type and brand for every sheet.
+    prepared = []
     for ws in wb.worksheets:
         rows = [list(r) for r in ws.iter_rows(values_only=True)]
         info = {"sheet": ws.title, "status": "skipped", "reason": "", "brand": None, "source": None,
@@ -433,14 +440,29 @@ def parse_workbook(content: bytes, source: str = "") -> CashFlowData:
             info["reason"] = "վերնագրերի տողը չի գտնվել"
             continue
         head_text = " ".join(cell_text(v) for row in rows[:hdr] for v in row)
-        brand = detect_brand(ws.title, head_text)
+        prepared.append({"title": ws.title, "rows": rows, "hdr": hdr, "kind": kind, "info": info,
+                         "head_text": head_text, "brand": detect_brand(ws.title, head_text), "inferred": False})
+    # A cash sheet often has no company name in it («Դրամարկղ»): take the brand of the nearest
+    # recognised sheet before it (else after it), i.e. the restaurant whose bank sheets surround it.
+    for i, p in enumerate(prepared):
+        if p["brand"] is None:
+            near = [q["brand"] for q in reversed(prepared[:i]) if q["brand"] and not q["inferred"]]
+            near += [q["brand"] for q in prepared[i + 1:] if q["brand"] and not q["inferred"]]
+            if near:
+                p["brand"], p["inferred"] = near[0], True
+                data.issues.append(f"«{p['title']}» — բրենդը որոշվել է հարևան թերթից՝ {C.BRANDS[near[0]]['label']} "
+                                   f"(ավելացրեք «Ch» կամ «N» թերթի անվանմանը՝ ճշգրտության համար)։")
+    # Pass 2: parse.
+    for p in prepared:
+        title, rows, hdr, kind, info, head_text, brand = (p["title"], p["rows"], p["hdr"], p["kind"], p["info"],
+                                                          p["head_text"], p["brand"])
         if brand is None:
             info["reason"] = "բրենդը չի ճանաչվել (անվանեք թերթը՝ Ch … / N …)"
-            data.issues.append(f"«{ws.title}» — բրենդը չի ճանաչվել, թերթը բաց է թողնվել։")
+            data.issues.append(f"«{title}» — բրենդը չի ճանաչվել, թերթը բաց է թողնվել։")
             continue
         items, meta = parse_bank_sheet(rows, hdr) if kind == "bank" else parse_cash_sheet(rows, hdr)
         # Period: sheet name → statement header → dominant transaction month
-        mm, yy = detect_period_in_text(ws.title)
+        mm, yy = detect_period_in_text(title)
         if mm is None and meta.get("period_text"):
             d0 = parse_date(meta["period_text"])
             if d0:
@@ -454,11 +476,11 @@ def parse_workbook(content: bytes, source: str = "") -> CashFlowData:
                 yy = dy if dm == mm else Counter(d.year for d in dates).most_common(1)[0][0]
         if mm is None or yy is None:
             info["reason"] = "ամիսը չի որոշվել"
-            data.issues.append(f"«{ws.title}» — ամիսը/տարին չի որոշվել, թերթը բաց է թողնվել։")
+            data.issues.append(f"«{title}» — ամիսը/տարին չի որոշվել, թերթը բաց է թողնվել։")
             continue
         period = period_key(yy, mm)
         if kind == "bank":
-            acct = meta.get("account") or re.sub(r"\D", "", ws.title)[-16:] or ws.title
+            acct = meta.get("account") or re.sub(r"\D", "", title)[-16:] or title
             bank_name = detect_bank_name(head_text)
             tag = f"{bank_name + ' ' if bank_name else ''}…{acct[-4:]}" if acct.isdigit() else acct
         else:
@@ -467,12 +489,12 @@ def parse_workbook(content: bytes, source: str = "") -> CashFlowData:
         sum_in = sum(i["inflow"] for i in items)
         sum_out = sum(i["outflow"] for i in items)
         if opening is None:
-            data.issues.append(f"«{ws.title}» — սկզբնական մնացորդը չի գտնվել, ընդունվել է 0։")
+            data.issues.append(f"«{title}» — սկզբնական մնացորդը չի գտնվել, ընդունվել է 0։")
             opening = 0.0
         closing_stated = meta.get("closing")
         computed = opening + sum_in - sum_out
         bal_rows.append({
-            "brand": brand, "period": period, "sheet": ws.title, "source": kind, "account": acct,
+            "brand": brand, "period": period, "sheet": title, "source": kind, "account": acct,
             "account_tag": tag, "opening": opening, "inflow": sum_in, "outflow": sum_out,
             "closing_computed": computed, "closing_stated": closing_stated,
             "closing": closing_stated if closing_stated is not None else computed,
@@ -481,7 +503,7 @@ def parse_workbook(content: bytes, source: str = "") -> CashFlowData:
             amt = it["inflow"] - it["outflow"]
             fp = _fingerprint([brand, kind, acct, it["date"], round(amt, 2), norm(it["vendor"]), norm(it["purpose"]),
                                it["doc"]], seen)
-            all_items.append(it | {"brand": brand, "period": period, "sheet": ws.title, "source": kind,
+            all_items.append(it | {"brand": brand, "period": period, "sheet": title, "source": kind,
                                    "account": acct, "account_tag": tag, "amount": amt, "fingerprint": fp})
         info.update(status="ok", brand=brand, source=kind, period=period, account=tag, rows=len(items))
     data.txns = pd.DataFrame(all_items, columns=TXN_COLUMNS) if all_items else pd.DataFrame(columns=TXN_COLUMNS)
