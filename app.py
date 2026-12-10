@@ -11,7 +11,7 @@ from cashflow import parser as P
 from cashflow import report as R
 from cashflow import ui_report as UR
 from cashflow import ui_review as UV
-from cashflow.classifier import STARTER_RULES, classify
+from cashflow.classifier import STARTER_RULES, STARTER_VERSION, classify
 from cashflow.excel_export import report_xlsx
 from cashflow.rules_store import DropboxSync, RulesStore
 from cashflow.theme import heading, inject_css, logo_data_uri, masthead, scroll_to_top, sidebar_card
@@ -43,7 +43,7 @@ def get_data(url: str, upload: bytes | None, upload_name: str) -> P.CashFlowData
 @st.cache_resource(show_spinner=False)
 def get_store() -> RulesStore:
     store = RulesStore(sync=DropboxSync(SECRETS))
-    store.seed_starters(STARTER_RULES)
+    store.seed_starters(STARTER_RULES, version=STARTER_VERSION)
     return store
 
 
