@@ -1,0 +1,368 @@
+"""Persistent, self-learning rulebook.
+
+Storage layers (all kept in step on every save):
+  1. rules_store.json   – source of truth, human readable, easy to back up.
+  2. rules.db (SQLite)  – the same rules + row overrides + approvals + a change log (audit trail).
+  3. Dropbox (optional) – the JSON is pushed to / pulled from Dropbox so rules survive
+                          Streamlit Cloud restarts (its local disk is wiped on every reboot/redeploy).
+
+Rule fields
+  id, kind ("vendor" | "keyword" | "gt"), pattern ("a|b|c" = alternatives), group,
+  match ("contains" | "word" | "exact"), brand / direction / source filters ("any" = all),
+  priority (lower runs first; user rules default to 10, starter rules 100+), origin ("user" | "starter"),
+  active, note, hits, created_at, updated_at.
+"""
+from __future__ import annotations
+
+import io
+import json
+import sqlite3
+import uuid
+from datetime import datetime
+from pathlib import Path
+
+import pandas as pd
+import requests
+
+from . import config as C
+from .textnorm import norm
+
+RULE_FIELDS = ["id", "kind", "pattern", "group", "match", "brand", "direction", "source", "priority", "origin",
+               "active", "note", "created_at", "updated_at"]
+KINDS = ["vendor", "keyword", "gt"]
+MATCHES = ["contains", "word", "exact"]
+SCOPES_BRAND = ["any", C.BRAND_CHINA, C.BRAND_NANI]
+SCOPES_DIR = ["any", "in", "out"]
+SCOPES_SRC = ["any", "bank", "cash"]
+
+
+def _now() -> str:
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _int(v, default: int) -> int:
+    n = pd.to_numeric(v, errors="coerce")
+    return int(n) if pd.notna(n) else default
+
+
+def clean_rule(r: dict) -> dict:
+    out = {
+        "id": str(r.get("id") or f"u-{uuid.uuid4().hex[:10]}"),
+        "kind": r.get("kind") if r.get("kind") in KINDS else "keyword",
+        "pattern": str(r.get("pattern") or "").strip(),
+        "group": r.get("group") if r.get("group") in C.GROUPS else C.UNCLASSIFIED,
+        "match": r.get("match") if r.get("match") in MATCHES else "contains",
+        "brand": r.get("brand") if r.get("brand") in SCOPES_BRAND else "any",
+        "direction": r.get("direction") if r.get("direction") in SCOPES_DIR else "any",
+        "source": r.get("source") if r.get("source") in SCOPES_SRC else "any",
+        "priority": _int(r.get("priority"), 10),
+        "origin": r.get("origin") if r.get("origin") in ("user", "starter") else "user",
+        "active": bool(r.get("active", True)) if not isinstance(r.get("active"), str) else r["active"].lower() not in ("0", "false", "no", "ոչ"),
+        "note": str(r.get("note") or ""),
+        "created_at": r.get("created_at") or _now(),
+        "updated_at": r.get("updated_at") or _now(),
+    }
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Optional Dropbox sync
+# ---------------------------------------------------------------------------
+class DropboxSync:
+    """Pushes/pulls rules_store.json with the Dropbox HTTP API (no SDK needed).
+
+    Configure in secrets either a long-lived refresh token (recommended):
+        DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN
+    or a short-lived DROPBOX_ACCESS_TOKEN (expires after ~4h). Optional DROPBOX_RULES_PATH.
+    """
+
+    def __init__(self, secrets: dict | None = None):
+        s = secrets or {}
+        self.access = s.get("DROPBOX_ACCESS_TOKEN", "")
+        self.refresh = s.get("DROPBOX_REFRESH_TOKEN", "")
+        self.app_key = s.get("DROPBOX_APP_KEY", "")
+        self.app_secret = s.get("DROPBOX_APP_SECRET", "")
+        self.path = s.get("DROPBOX_RULES_PATH", "") or C.DROPBOX_RULES_PATH
+        self.last_error = ""
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.access or (self.refresh and self.app_key and self.app_secret))
+
+    def _token(self) -> str:
+        if self.refresh and self.app_key and self.app_secret:
+            r = requests.post("https://api.dropboxapi.com/oauth2/token", timeout=20,
+                              data={"grant_type": "refresh_token", "refresh_token": self.refresh},
+                              auth=(self.app_key, self.app_secret))
+            r.raise_for_status()
+            return r.json()["access_token"]
+        return self.access
+
+    def pull(self) -> dict | None:
+        if not self.enabled:
+            return None
+        try:
+            r = requests.post("https://content.dropboxapi.com/2/files/download", timeout=30, headers={
+                "Authorization": f"Bearer {self._token()}", "Dropbox-API-Arg": json.dumps({"path": self.path})})
+            if r.status_code == 409:  # not found yet
+                return None
+            r.raise_for_status()
+            self.last_error = ""
+            return json.loads(r.content.decode("utf-8"))
+        except Exception as exc:
+            self.last_error = str(exc)[:200]
+            return None
+
+    def push(self, payload: dict) -> bool:
+        if not self.enabled:
+            return False
+        try:
+            r = requests.post("https://content.dropboxapi.com/2/files/upload", timeout=30, headers={
+                "Authorization": f"Bearer {self._token()}", "Content-Type": "application/octet-stream",
+                "Dropbox-API-Arg": json.dumps({"path": self.path, "mode": "overwrite", "mute": True})},
+                data=json.dumps(payload, ensure_ascii=False, indent=1).encode("utf-8"))
+            r.raise_for_status()
+            self.last_error = ""
+            return True
+        except Exception as exc:
+            self.last_error = str(exc)[:200]
+            return False
+
+
+# ---------------------------------------------------------------------------
+# Store
+# ---------------------------------------------------------------------------
+class RulesStore:
+    def __init__(self, json_path: Path = C.RULES_JSON, db_path: Path = C.RULES_DB, sync: DropboxSync | None = None):
+        self.json_path = Path(json_path)
+        self.db_path = Path(db_path)
+        self.sync = sync or DropboxSync()
+        self.rules: list[dict] = []
+        self.overrides: dict[str, dict] = {}
+        self.approvals: list[dict] = []
+        self.deleted_starters: list[str] = []
+        self.updated_at = ""
+        self.version = 0
+        self.last_sync = ""
+        self.load()
+
+    # ---------------- persistence ----------------
+    def _payload(self) -> dict:
+        return {"schema": 1, "updated_at": self.updated_at, "rules": self.rules, "overrides": self.overrides,
+                "approvals": self.approvals, "deleted_starters": self.deleted_starters}
+
+    def _apply(self, p: dict) -> None:
+        self.rules = [clean_rule(r) for r in p.get("rules", []) if str(r.get("pattern", "")).strip()]
+        self.overrides = dict(p.get("overrides", {}))
+        self.approvals = list(p.get("approvals", []))
+        self.deleted_starters = list(p.get("deleted_starters", []))
+        self.updated_at = p.get("updated_at", "")
+
+    def load(self) -> None:
+        local = None
+        if self.json_path.exists():
+            try:
+                local = json.loads(self.json_path.read_text("utf-8"))
+            except (OSError, ValueError):
+                local = None
+        if local is None and self.db_path.exists():
+            local = self._load_db()
+        remote = self.sync.pull()
+        if remote:
+            self.last_sync = f"Dropbox ↓ {_now()}"
+        chosen = local
+        if remote and (not local or str(remote.get("updated_at", "")) >= str(local.get("updated_at", ""))):
+            chosen = remote
+        if chosen:
+            self._apply(chosen)
+            if chosen is remote:
+                self._write_local()
+        self.version += 1
+
+    def _write_local(self) -> None:
+        try:
+            self.json_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.json_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self._payload(), ensure_ascii=False, indent=1), "utf-8")
+            tmp.replace(self.json_path)
+        except OSError:
+            pass
+
+    def save(self, action: str = "save", detail: str = "") -> None:
+        self.updated_at = _now()
+        self._write_local()
+        self._write_db(action, detail)
+        if self.sync.enabled:
+            if self.sync.push(self._payload()):
+                self.last_sync = f"Dropbox ↑ {_now()}"
+        self.version += 1
+
+    # ---------------- SQLite mirror ----------------
+    def _conn(self) -> sqlite3.Connection:
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        con = sqlite3.connect(self.db_path)
+        con.executescript("""
+            CREATE TABLE IF NOT EXISTS rules (id TEXT PRIMARY KEY, kind TEXT, pattern TEXT, grp TEXT, match TEXT,
+              brand TEXT, direction TEXT, source TEXT, priority INTEGER, origin TEXT, active INTEGER, note TEXT,
+              created_at TEXT, updated_at TEXT);
+            CREATE TABLE IF NOT EXISTS overrides (fingerprint TEXT PRIMARY KEY, grp TEXT, at TEXT, info TEXT);
+            CREATE TABLE IF NOT EXISTS approvals (at TEXT, brand TEXT, periods TEXT, rows INTEGER,
+              unclassified INTEGER, totals TEXT, note TEXT);
+            CREATE TABLE IF NOT EXISTS changelog (at TEXT, action TEXT, detail TEXT);
+            CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+        """)
+        return con
+
+    def _write_db(self, action: str, detail: str) -> None:
+        try:
+            con = self._conn()
+            with con:
+                con.execute("DELETE FROM rules")
+                con.executemany("INSERT INTO rules VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [
+                    (r["id"], r["kind"], r["pattern"], r["group"], r["match"], r["brand"], r["direction"], r["source"],
+                     r["priority"], r["origin"], int(r["active"]), r["note"], r["created_at"], r["updated_at"])
+                    for r in self.rules])
+                con.execute("DELETE FROM overrides")
+                con.executemany("INSERT INTO overrides VALUES (?,?,?,?)", [
+                    (fp, o.get("group"), o.get("at", ""), json.dumps(o, ensure_ascii=False)) for fp, o in self.overrides.items()])
+                con.execute("DELETE FROM approvals")
+                con.executemany("INSERT INTO approvals VALUES (?,?,?,?,?,?,?)", [
+                    (a.get("at"), a.get("brand"), ",".join(a.get("periods", [])), a.get("rows", 0), a.get("unclassified", 0),
+                     json.dumps(a.get("totals", {}), ensure_ascii=False), a.get("note", "")) for a in self.approvals])
+                con.execute("INSERT OR REPLACE INTO meta VALUES ('deleted_starters', ?)", (json.dumps(self.deleted_starters),))
+                con.execute("INSERT OR REPLACE INTO meta VALUES ('updated_at', ?)", (self.updated_at,))
+                con.execute("INSERT INTO changelog VALUES (?,?,?)", (self.updated_at, action, detail[:2000]))
+            con.close()
+        except sqlite3.Error:
+            pass
+
+    def _load_db(self) -> dict | None:
+        try:
+            con = self._conn()
+            rules = [dict(zip(["id", "kind", "pattern", "group", "match", "brand", "direction", "source", "priority",
+                               "origin", "active", "note", "created_at", "updated_at"], row))
+                     for row in con.execute("SELECT * FROM rules")]
+            overrides = {fp: json.loads(info) if info else {"group": g, "at": at}
+                         for fp, g, at, info in con.execute("SELECT * FROM overrides")}
+            meta = dict(con.execute("SELECT k, v FROM meta").fetchall())
+            con.close()
+            if not rules:
+                return None
+            return {"rules": rules, "overrides": overrides, "updated_at": meta.get("updated_at", ""),
+                    "deleted_starters": json.loads(meta.get("deleted_starters", "[]"))}
+        except (sqlite3.Error, ValueError):
+            return None
+
+    def changelog(self, limit: int = 200) -> pd.DataFrame:
+        try:
+            con = self._conn()
+            df = pd.read_sql_query("SELECT at, action, detail FROM changelog ORDER BY at DESC LIMIT ?", con, params=(limit,))
+            con.close()
+            return df
+        except Exception:
+            return pd.DataFrame(columns=["at", "action", "detail"])
+
+    # ---------------- rules API ----------------
+    def seed_starters(self, starters: list[dict], force: bool = False) -> int:
+        have = {r["id"] for r in self.rules}
+        added = 0
+        for s in starters:
+            if s["id"] in have or (s["id"] in self.deleted_starters and not force):
+                continue
+            self.rules.append(clean_rule(s | {"origin": "starter"}))
+            added += 1
+        if force:
+            self.deleted_starters = []
+        if added:
+            self.save("seed", f"{added} starter rules")
+        return added
+
+    def find(self, kind: str, pattern: str, brand="any", direction="any", source="any") -> dict | None:
+        key = norm(pattern)
+        for r in self.rules:
+            if (r["kind"] == kind and norm(r["pattern"]) == key and r["brand"] == brand
+                    and r["direction"] == direction and r["source"] == source):
+                return r
+        return None
+
+    def upsert(self, kind: str, pattern: str, group: str, *, brand="any", direction="any", source="any",
+               match="contains", priority: int = 10, note: str = "", save: bool = True) -> dict:
+        existing = self.find(kind, pattern, brand, direction, source)
+        if existing:
+            existing.update(group=group, match=match, active=True, updated_at=_now(),
+                            note=note or existing["note"], priority=min(existing["priority"], priority))
+            rule = existing
+        else:
+            rule = clean_rule({"kind": kind, "pattern": pattern, "group": group, "brand": brand, "direction": direction,
+                               "source": source, "match": match, "priority": priority, "origin": "user", "note": note})
+            self.rules.append(rule)
+        if save:
+            self.save("upsert", f"{kind}:{pattern} → {group}")
+        return rule
+
+    def replace_all(self, rules: list[dict], action: str = "edit") -> None:
+        before = {r["id"] for r in self.rules if r["origin"] == "starter"}
+        self.rules = [clean_rule(r) for r in rules if str(r.get("pattern", "")).strip()]
+        after = {r["id"] for r in self.rules}
+        self.deleted_starters = sorted(set(self.deleted_starters) | (before - after))
+        self.save(action, f"{len(self.rules)} rules")
+
+    def set_override(self, fingerprint: str, group: str, info: dict | None = None, save: bool = True) -> None:
+        self.overrides[fingerprint] = {"group": group, "at": _now()} | (info or {})
+        if save:
+            self.save("override", f"{fingerprint} → {group}")
+
+    def record_approval(self, brand: str, periods: list[str], rows: int, unclassified: int, totals: dict,
+                        note: str = "") -> dict:
+        rec = {"at": _now(), "brand": brand, "periods": periods, "rows": rows, "unclassified": unclassified,
+               "totals": totals, "note": note}
+        self.approvals.append(rec)
+        self.save("approve", f"{brand} {','.join(periods)}")
+        return rec
+
+    def approval_for(self, brand: str, periods: list[str]) -> dict | None:
+        for a in reversed(self.approvals):
+            if a.get("brand") == brand and sorted(a.get("periods", [])) == sorted(periods):
+                return a
+        return None
+
+    # ---------------- import / export ----------------
+    def to_frame(self) -> pd.DataFrame:
+        return pd.DataFrame(self.rules, columns=RULE_FIELDS)
+
+    def export_xlsx(self) -> bytes:
+        buf = io.BytesIO()
+        with pd.ExcelWriter(buf, engine="xlsxwriter") as xw:
+            df = self.to_frame()
+            df.insert(4, "group_label", df["group"].map(lambda g: C.group_label(g)))
+            df.to_excel(xw, sheet_name="rules", index=False)
+            pd.DataFrame([{"fingerprint": k} | v for k, v in self.overrides.items()]).to_excel(
+                xw, sheet_name="overrides", index=False)
+            pd.DataFrame([{"key": k, "label": g["label"], "block": g["block"], "pl_code": g["pl"]}
+                          for k, g in C.GROUPS.items()]).to_excel(xw, sheet_name="groups", index=False)
+            for ws in xw.sheets.values():
+                ws.set_column(0, 15, 22)
+        return buf.getvalue()
+
+    def import_xlsx(self, content: bytes, mode: str = "merge") -> int:
+        xl = pd.ExcelFile(io.BytesIO(content))
+        df = pd.read_excel(xl, "rules" if "rules" in xl.sheet_names else 0).fillna("")
+        if "group" not in df.columns and "group_label" in df.columns:
+            inv = {g["label"]: k for k, g in C.GROUPS.items()}
+            df["group"] = df["group_label"].map(inv)
+        incoming = [clean_rule(r) for r in df.to_dict("records") if str(r.get("pattern", "")).strip()]
+        if mode == "replace":
+            self.rules = incoming
+        else:
+            by_id = {r["id"]: r for r in self.rules}
+            for r in incoming:
+                by_id[r["id"]] = r
+            self.rules = list(by_id.values())
+        if "overrides" in xl.sheet_names:
+            ov = pd.read_excel(xl, "overrides").fillna("")
+            for rec in ov.to_dict("records"):
+                fp = str(rec.pop("fingerprint", "")).strip()
+                if fp and rec.get("group") in C.GROUPS:
+                    self.overrides[fp] = rec
+        self.save("import", f"{mode}: {len(incoming)} rules")
+        return len(incoming)

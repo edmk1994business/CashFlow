@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.streamlit/secrets.toml
+.venv/
+.DS_Store
+data/*.xlsx
+data/rules.db
+data/*.tmp
