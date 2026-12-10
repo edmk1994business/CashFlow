@@ -104,10 +104,9 @@ def _g(key, label, block, pl="", alias="", icon="•"):
 
 
 # Inflows
-_g("pos_sales", "Անկանխիկ / POS վաճառք", "in", "1.1", "Ռեստորանների վաճառքներից եկամուտ", "💳")
-_g("cash_sales", "Կանխիկ վաճառք", "in", "1.1", "Ռեստորանների վաճառքներից եկամուտ", "💵")
+_g("sales", "Վաճառքից մուտքեր", "in", "1.1", "Sales · POS · Yandex/Glovo/Buy.am · կանխիկ", "💳")
 _g("tips", "Թեյավճարներ", "in", "1.2", "", "🪙")
-_g("other_income", "Այլ վաճառքներ եվ եկամուտներ", "in", "2", "", "➕")
+_g("other_income", "Այլ մուտքեր", "in", "2", "Այլ վաճառքներ եվ եկամուտներ", "➕")
 # Operating outflows (P&L sections 3–8, 11)
 _g("cogs", "Նյութածախս", "op", "3", "Մատակարարներ / ապրանքներ", "🥬")
 _g("rent", "Վարձակալության ծախսեր", "op", "4.1", "", "🏢")
@@ -136,18 +135,32 @@ _g("medical", "Բժշկական / Ապահովագրական ծախսեր", "op"
 _g("marketing", "Մարքեթինգային եվ գովազդային ծախսեր", "op", "6", "Մարքեթինգ", "📣")
 _g("representation", "Ներկայացուցչական ծախսեր", "op", "7", "", "🥂")
 _g("bank_fees", "Բանկային ծախսեր", "op", "8", "", "🏦")
-_g("taxes", "Հարկեր եվ տուրքեր", "op", "11", "Հարկեր · ներառյալ հարկերի վերադարձը", "🧾")
+_g("taxes", "Հարկեր եվ տուրքեր", "op", "11", "Հարկեր", "🧾")
+_g("tax_refund", "Հարկերի վերադարձ", "op", "11", "դրական մուտք՝ Հարկեր բաժնում", "↩️")
 # Investing & financing
 _g("capex", "Կապիտալ ծախսեր / CapEx", "fin", "", "Շինանյութ և սարքավորումներ", "🏗️")
 _g("loan_principal", "Վարկի մայր գումարի մարում", "fin", "", "Վարկեր և տոկոսներ", "🏛️")
 _g("loan_interest", "Վարկի տոկոսի մարում", "fin", "10", "Բանկային տոկոսների ծախսեր", "💹")
 _g("borrowings", "Փոխառություններ և վերադարձներ", "fin", "", "Ներխմբային փոխառություններ", "🔁")
+_g("loan_return_in", "Փոխառության վերադարձ", "fin", "", "մեզ վերադարձված փոխառություն (մուտք)", "↩️")
 # Internal
 _g("internal", "Ներքին տեղաշարժեր", "int", "", "Բանկ ↔ Դրամարկղ · հաշիվների միջև", "⇄")
 # Fallback
 _g("unclassified", "Չդասակարգված", "unc", "", "սպասում է ստուգման", "❓")
 
 UNCLASSIFIED = "unclassified"
+
+# Groups renamed in later versions: old keys found in saved rules / row fixes are mapped here.
+GROUP_ALIASES = {"pos_sales": "sales", "cash_sales": "sales"}
+
+# Dropdown order for an inflow (Մուտք > 0); outflows get the remaining groups first.
+INFLOW_GROUPS = ["sales", "loan_return_in", "tax_refund", "other_income", "internal", "borrowings", "tips",
+                 "loan_principal"]
+
+
+def resolve_group(g) -> str:
+    g = GROUP_ALIASES.get(g, g)
+    return g if g in GROUPS else UNCLASSIFIED
 
 BLOCKS = [
     ("in", "ՄՈՒՏՔԵՐ", "Գործառնական մուտքեր"),
