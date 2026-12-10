@@ -51,9 +51,12 @@ def test_cash_dates_forward_filled(data):
 
 @pytest.mark.parametrize("purpose,vendor,source,amount,group", [
     ("Ջուլիա աշխատավարձ", "", "cash", -1, "salary"),
-    ("կանխիկ առևտուր", "", "cash", 1, "cash_sales"),
+    ("կանխիկ առևտուր", "", "cash", 1, "sales"),
+    ("Yandex Eats payout", "ՅԱՆԴԵՔՍ", "bank", 1, "sales"),
+    ("Փոխառության վերադարձ", "Նանի ՍՊԸ", "bank", 1, "loan_return_in"),
+    ("Հաշվի համալրում", "«ՆԱՆԻ» ՍՊԸ", "bank", 1, "internal"),
     ("փոխանցում իմ հաշիվների միջև", "", "bank", -1, "internal"),
-    ("Վերադարձ հարկատուի հաշվին", "ՀՀ Ֆինանսների նախարարություն", "bank", 1, "taxes"),
+    ("Վերադարձ հարկատուի հաշվին", "ՀՀ Ֆինանսների նախարարություն", "bank", 1, "tax_refund"),
     ("Վճարում ապրանքների դիմաց", "«Կատրան» ՍՊԸ", "bank", -1, "cogs"),
     ("անձնակազմի տաքսի", "", "cash", -1, "staff_taxi"),
     ("տաքսի պահեստից", "", "cash", -1, "transport"),
@@ -73,3 +76,19 @@ def test_employee_name_learning(cdf):
 
 def test_norm_ligature():
     assert norm("առևտուր") == norm("առեվտուր")
+
+
+def test_closing_not_taken_from_date_in_label(data):
+    b = data.balances[(data.balances["brand"] == "chinatown") & (data.balances["source"] == "bank")]
+    assert (b["closing_stated"] > 100).all()          # never 1 ֏ / 31 ֏
+    assert (b["closing_stated"] == b["closing_computed"]).all()  # «հասանելի» line ignored
+
+
+def test_unbranded_cash_sheet_inferred(data):
+    s = next(s for s in data.sheets if s["sheet"] == "Դրամարկղ")
+    assert s["status"] == "ok" and s["brand"] == "chinatown" and s["source"] == "cash"
+
+
+def test_unknown_inflow_in_queue(cdf):
+    q = K.unrecognized_queue(cdf)
+    assert {"in", "out"} <= set(q["direction"])
