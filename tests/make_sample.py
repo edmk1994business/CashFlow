@@ -15,31 +15,36 @@ CASH_HDR = ["Ամսաթիվ", "Գործարքի անվանում", "Գործըն
 
 
 def bank_sheet(wb, title, owner, bank, acct, opening, rows, month=8):
+    """Real layout: labels with dates in column A (rows 1–12), amounts in column D."""
     ws = wb.create_sheet(title)
+    tin = sum(r[4] or 0 for r in rows)
+    tout = sum(r[3] or 0 for r in rows)
+    bal = opening + tin - tout
     ws.append([owner])
     ws.append([bank])
-    ws.append(["Հաշիվ N", acct])
+    ws.append(["Հաշիվ N", None, None, acct])
     ws.append(["Ժամանակահատված", f"01/{month:02d}/2026 - 31/{month:02d}/2026"])
-    ws.append(["Սկզբնական մնացորդ", None, opening])
+    ws.append([])
+    ws.append(["Արժույթ", None, None, "AMD"])
+    ws.append([f"Սկզբնական մնացորդ 01/{month:02d}/2026-ով", None, None, opening])
+    ws.append(["Մուտքեր", None, None, tin])
+    ws.append(["Ելքեր", None, None, tout])
+    ws.append([f"Վերջնական մնացորդ 31/{month:02d}/2026-ով", None, None, bal])
+    ws.append([f"Վերջնական հասանելի մնացորդ 31/{month:02d}/2026-ով", None, None, bal + 5_000])
     ws.append([])
     ws.append(BANK_HDR)
-    bal = opening
-    tin = tout = 0
     for i, (d, gt, purpose, out, inn, payee) in enumerate(rows, 1):
         ws.append([date(2026, month, d), f"{1000 + i}", gt, "", purpose, out or None, inn or None, payee])
-        bal += (inn or 0) - (out or 0)
-        tin += inn or 0
-        tout += out or 0
     ws.append([None, None, None, None, "Ընդամենը", tout, tin, None])
-    ws.append(["Վերջնական մնացորդ", None, bal])
     return bal
 
 
 def cash_sheet(wb, title, opening, rows):
+    """Real layout: header in row 1, «Դրամարկղ» sub-header under D, E, G in row 2, opening in G3."""
     ws = wb.create_sheet(title)
-    ws.append(["Դրամարկղ"])
     ws.append(CASH_HDR)
-    ws.append([None, "Մնացորդ", None, None, None, None, opening])
+    ws.append([None, None, None, "Դրամարկղ", "Դրամարկղ", None, "Դրամարկղ"])
+    ws.append([None, None, None, None, None, None, opening])
     bal = opening
     last = None
     for d, name, partner, inn, out, cls in rows:
@@ -90,6 +95,9 @@ def main():
     bank_sheet(wb, "Ch Bank1 08.2026", ch, "Ամերիաբանկ ՓԲԸ", "1570012345678900", jul_close, rows1)
     bank_sheet(wb, "Ch Bank2 08.2026", ch, "Ինեկոբանկ ՓԲԸ", "2050098765432100", 1_200_000, [
         (4, "MSC", "POS terminal settlement", 0, 450_000, "Ինեկոբանկ"),
+        (6, "", "Փոխանցում պատվերների դիմաց", 0, 185_000, "«Ու Սնունդ» ՍՊԸ"),
+        (7, "", "Yandex Eats payout", 0, 96_000, "ՅԱՆԴԵՔՍ.ԻԹՍ"),
+        (9, "", "Գումարի փոխանցում", 0, 40_000, "Պետրոսյան Գոռ"),  # unknown inflow → review
         (19, "", "փոխանցում իմ հաշիվների միջև", 0, 300_000, "«ՄԵՅԴ ԻՆ ՉԱՅՆԱ» ՍՊԸ"),
         (20, "", "Վճարում ապրանքների դիմաց", 210_000, 0, "Սամմուս Թրեյդ ՍՊԸ"),
         (25, "", "Ապրանքի դիմաց", 95_000, 0, "Արտ Գլոբալ ՍՊԸ"),
@@ -119,7 +127,7 @@ def main():
         (9, "ելք Nani", "", 0, 100_000, ""),
         (10, "նվեր հյուրին", "", 0, 9_000, ""),  # unknown → review
     ]
-    cash_sheet(wb, "Ch Դրամարկղ 08.2026", 350_000, cash)
+    cash_sheet(wb, "Դրամարկղ", 350_000, cash)  # no brand in the name: inferred from the bank sheets around it
     # Nani
     nn = "«ՆԱՆԻ» ՍՊԸ"
     bank_sheet(wb, "N Bank 08.2026", nn, "Ակբա բանկ", "2200011122233300", 900_000, [
