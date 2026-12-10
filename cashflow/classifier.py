@@ -34,16 +34,25 @@ FOOD_PREFIX = ("ալյուր|բուս յուղ|բուսայուղ|ձեթ|շաք�
                "նուդլս|noodle|tofu|տոֆու|ձկնե|սաղմոն|ծովախեցգետին|կալմար")
 FOOD_EXACT = "աղ|միս|մսի|հավ|հավի|ձու|ձվի|ձուկ|ձկան|կաթ|հաց|սոխ|թեյ|կգ|գր|լ|լիտր|հատ|տուփ|արկղ|կապոց|փունջ|շիշ"
 
+STARTER_VERSION = 2  # bump when STARTER_RULES change: saved starter rules are refreshed on next start
+
 STARTER_RULES: list[dict] = [
     # ---- strongest signals first -------------------------------------------------
-    _r("s-pos-gt", "gt", "CEX|MSC", "pos_sales", 90, "exact", "in", "bank", note="POS/քարտային հաշվարկ (ԳՏ)"),
+    _r("s-pos-gt", "gt", "CEX|MSC", "sales", 90, "exact", "in", "bank", note="POS/քարտային հաշվարկ (ԳՏ)"),
+    _r("s-sales-pos-kw", "keyword", "made in china|madeinchina|nani|նանի", "sales", 125, "word", "in", "bank",
+       note="POS տերմինալի մուտք"),
+    _r("s-sales-aggregators", "keyword", "ու սնունդ|yandex|յանդեքս|գլովո|glovo|buy.am|բայ ամ|menu.am|wolt", "sales", 92,
+       direction="in", source="bank", note="Առաքման հարթակների փոխանցումներ"),
+    _r("s-cash-sales", "keyword", "կանխիկ առեվտուր|կանխիկ վաճառք|օրվա հասույթ|հասույթ", "sales", 93,
+       direction="in", source="cash", note="Կանխիկ վաճառք"),
     _r("s-cogs-whcash", "keyword", "մուտք պահեստի դրամարկղ|պահեստի դրամարկղ բանջարեղեն", "cogs", 95),
     _r("s-int-bank", "keyword", "հաշվի համալրում|փոխանցում իմ հաշիվների միջեվ|իմ հաշիվների միջեվ|սեփական հաշիվների միջեվ",
        "internal", 100, source="bank", note="Դրամարկղ → Բանկ / բանկ ↔ բանկ"),
     _r("s-int-cash", "keyword", "մուտք դրամարկղ|մուտք բանկային հաշվին|մուտք բանկային հաշիվ|բանկից դրամարկղ|կանխիկացում",
        "internal", 100, source="cash", note="Բանկ ↔ Դրամարկղ"),
-    _r("s-tax-refund", "keyword", "վերադարձ հարկատուի հաշվին", "taxes", 110, direction="in",
-       note="Հարկերի վերադարձ (դրական մուտք Հարկեր բաժնում)"),
+    _r("s-tax-refund", "keyword", "վերադարձ հարկատուի հաշվին|հարկի վերադարձ|հարկերի վերադարձ", "tax_refund", 110,
+       direction="in", note="Հարկերի վերադարձ (դրական մուտք Հարկեր բաժնում)"),
+    _r("s-loan-return-in", "keyword", "փոխառության վերադարձ|փոխառության մարում", "loan_return_in", 119, direction="in"),
     _r("s-borrow", "keyword", "փոխառությ", "borrowings", 120, note="Փոխառություն / տրամադրում / վերադարձ"),
     _r("s-borrow-nani", "keyword", "նանի|nani", "borrowings", 121, "word", source="cash", brand=C.BRAND_CHINA,
        note="Չայնաթաունի դրամարկղից՝ Նանիին"),
@@ -79,7 +88,6 @@ STARTER_RULES: list[dict] = [
     _r("s-gas", "keyword", "գազպրոմ|gazprom|գազի վճար|գազամատակարար", "gas", 236, "word"),
     _r("s-marketing", "keyword", "գովազդ|մարքեթինգ|instagram|facebook|meta platforms|smm|տպագր", "marketing", 237, "word"),
     _r("s-delivery-out", "keyword", "menu.am|glovo|wolt|yandex eats|յանդեքս իթս", "delivery_fees", 238, direction="out"),
-    _r("s-delivery-in", "keyword", "menu.am|glovo|wolt|yandex eats|յանդեքս իթս", "pos_sales", 238, direction="in"),
     _r("s-repairs", "keyword", "էլեկտրիկ|լիցքավորում|լվացում|նորոգում|մաքրում", "repairs", 240, note="Վերանորոգում և մաքրում"),
     _r("s-cogs-v", "vendor", "Հայկ Օհանջանյան|Կատրան|Բաղրամյան|Թաջերյան Շանթ|Թանջերյան Շանթ|Կոկա-Կոլա|Կոկա Կոլա|"
        "Սամմուս Թրեյդ|Արզնու Տոհմային|ԻՖԷՊ|ԱՍՄԷՔ", "cogs", 250),
@@ -91,11 +99,8 @@ STARTER_RULES: list[dict] = [
     _r("s-cogs-food", "keyword", FOOD_PREFIX, "cogs", 280, "word", direction="out", note="Սննդամթերք"),
     _r("s-cogs-units", "keyword", FOOD_EXACT, "cogs", 281, "exact", direction="out", note="Չափման միավորներ և կարճ անուններ"),
     _r("s-tax-generic", "keyword", "հարկ|տուրք|պետտուրք", "taxes", 290, "word"),
-    _r("s-pos-kw", "keyword", "made in china|nani|pos|պոս|քարտային|pos-տերմինալ|terminal", "pos_sales", 300, "word",
-       "in", "bank"),
+    _r("s-pos-kw", "keyword", "pos|պոս|քարտային|pos-տերմինալ|terminal", "sales", 300, "word", "in", "bank"),
     _r("s-tips", "keyword", "թեյավճար", "tips", 305, direction="in"),
-    _r("s-cash-sales", "keyword", "կանխիկ առեվտուր|կանխիկ վաճառք|օրվա հասույթ|հասույթ", "cash_sales", 310,
-       direction="in", source="cash"),
 ]
 
 SALARY_STOP = {"աշխատավարձ", "աշխատավարձը", "աշխատավարձի", "կանխավճար", "վերջնահաշվարկ", "արձակուրդային", "ամսվա",
@@ -173,8 +178,8 @@ def classify(txns: pd.DataFrame, rules: list[dict], overrides: dict) -> pd.DataF
     for rec in df.itertuples(index=False):
         direction = "in" if rec.amount > 0 else "out"
         ov = overrides.get(rec.fingerprint)
-        if ov and ov.get("group") in C.GROUPS:
-            groups.append(ov["group"]); layers.append("override"); rule_ids.append("")
+        if ov and C.resolve_group(ov.get("group")) != C.UNCLASSIFIED:
+            groups.append(C.resolve_group(ov["group"])); layers.append("override"); rule_ids.append("")
             reasons.append("Ձեռքով ուղղված տող"); conf.append(1.0)
             continue
         vkey = vendor_key(rec.vendor)
@@ -187,7 +192,7 @@ def classify(txns: pd.DataFrame, rules: list[dict], overrides: dict) -> pd.DataF
                 break
         if hit:
             r = hit.rule
-            groups.append(r["group"]); rule_ids.append(r["id"])
+            groups.append(C.resolve_group(r["group"])); rule_ids.append(r["id"])
             layers.append("user" if r.get("origin") == "user" else "starter")
             kind_txt = {"vendor": "Մատակարար", "keyword": "Բանալի բառ", "gt": "ԳՏ"}[r["kind"]]
             reasons.append(f"{kind_txt}՝ «{r['pattern'][:60]}»")
@@ -231,11 +236,12 @@ def unrecognized_queue(cdf: pd.DataFrame) -> pd.DataFrame:
     """Unclassified rows grouped by (vendor, description)."""
     u = cdf[cdf["group"] == C.UNCLASSIFIED].copy()
     if u.empty:
-        return pd.DataFrame(columns=["vendor", "purpose", "rows", "total", "inflow", "outflow", "sources", "fps", "brand"])
+        return pd.DataFrame(columns=["direction", "vendor", "purpose", "rows", "total", "inflow", "outflow", "sources", "fps", "brand"])
     u["vkey"] = u["vendor"].fillna("").map(vendor_key)
     u["pkey"] = u["purpose"].fillna("").map(norm)
-    g = u.groupby(["vkey", "pkey"], dropna=False)
-    out = g.agg(vendor=("vendor", "first"), purpose=("purpose", "first"), rows=("amount", "size"),
+    u["direction"] = u["amount"].map(lambda a: "in" if a > 0 else "out")
+    g = u.groupby(["direction", "vkey", "pkey"], dropna=False)
+    out = g.agg(direction=("direction", "first"), vendor=("vendor", "first"), purpose=("purpose", "first"), rows=("amount", "size"),
                 total=("amount", "sum"), inflow=("inflow", "sum"), outflow=("outflow", "sum"),
                 sources=("source", lambda s: ",".join(sorted(set(s)))),
                 brand=("brand", lambda s: ",".join(sorted(set(s)))),
