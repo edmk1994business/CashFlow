@@ -50,7 +50,7 @@ def clean_rule(r: dict) -> dict:
         "id": str(r.get("id") or f"u-{uuid.uuid4().hex[:10]}"),
         "kind": r.get("kind") if r.get("kind") in KINDS else "keyword",
         "pattern": str(r.get("pattern") or "").strip(),
-        "group": r.get("group") if r.get("group") in C.GROUPS else C.UNCLASSIFIED,
+        "group": C.resolve_group(r.get("group")),
         "match": r.get("match") if r.get("match") in MATCHES else "contains",
         "brand": r.get("brand") if r.get("brand") in SCOPES_BRAND else "any",
         "direction": r.get("direction") if r.get("direction") in SCOPES_DIR else "any",
@@ -141,6 +141,7 @@ class RulesStore:
         self.overrides: dict[str, dict] = {}
         self.approvals: list[dict] = []
         self.deleted_starters: list[str] = []
+        self.starter_version = 0
         self.updated_at = ""
         self.version = 0
         self.last_sync = ""
@@ -149,13 +150,15 @@ class RulesStore:
     # ---------------- persistence ----------------
     def _payload(self) -> dict:
         return {"schema": 1, "updated_at": self.updated_at, "rules": self.rules, "overrides": self.overrides,
-                "approvals": self.approvals, "deleted_starters": self.deleted_starters}
+                "approvals": self.approvals, "deleted_starters": self.deleted_starters,
+                "starter_version": self.starter_version}
 
     def _apply(self, p: dict) -> None:
         self.rules = [clean_rule(r) for r in p.get("rules", []) if str(r.get("pattern", "")).strip()]
         self.overrides = dict(p.get("overrides", {}))
         self.approvals = list(p.get("approvals", []))
         self.deleted_starters = list(p.get("deleted_starters", []))
+        self.starter_version = int(p.get("starter_version", 0) or 0)
         self.updated_at = p.get("updated_at", "")
 
     def load(self) -> None:
@@ -231,6 +234,7 @@ class RulesStore:
                      json.dumps(a.get("totals", {}), ensure_ascii=False), a.get("note", "")) for a in self.approvals])
                 con.execute("INSERT OR REPLACE INTO meta VALUES ('deleted_starters', ?)", (json.dumps(self.deleted_starters),))
                 con.execute("INSERT OR REPLACE INTO meta VALUES ('updated_at', ?)", (self.updated_at,))
+                con.execute("INSERT OR REPLACE INTO meta VALUES ('starter_version', ?)", (str(self.starter_version),))
                 con.execute("INSERT INTO changelog VALUES (?,?,?)", (self.updated_at, action, detail[:2000]))
             con.close()
         except sqlite3.Error:
@@ -249,6 +253,7 @@ class RulesStore:
             if not rules:
                 return None
             return {"rules": rules, "overrides": overrides, "updated_at": meta.get("updated_at", ""),
+                    "starter_version": int(meta.get("starter_version", "0") or 0),
                     "deleted_starters": json.loads(meta.get("deleted_starters", "[]"))}
         except (sqlite3.Error, ValueError):
             return None
@@ -263,9 +268,24 @@ class RulesStore:
             return pd.DataFrame(columns=["at", "action", "detail"])
 
     # ---------------- rules API ----------------
-    def seed_starters(self, starters: list[dict], force: bool = False) -> int:
-        have = {r["id"] for r in self.rules}
+    def seed_starters(self, starters: list[dict], force: bool = False, version: int = 1) -> int:
+        """Add missing starter rules. When the app ships a newer starter set (version bump), starter rules
+        are refreshed to the new definitions (their on/off switch is kept) and retired ones are removed.
+        Your own rules (origin «user») are never touched."""
         added = 0
+        if version > self.starter_version:
+            new_by_id = {s["id"]: s for s in starters}
+            refreshed = []
+            for r in self.rules:
+                if r["origin"] != "starter":
+                    refreshed.append(r)
+                elif r["id"] in new_by_id:
+                    refreshed.append(clean_rule(new_by_id[r["id"]] | {"origin": "starter", "active": r["active"],
+                                                                      "created_at": r["created_at"]}))
+            self.rules = refreshed
+            self.starter_version = version
+            added = -1  # forces a save below
+        have = {r["id"] for r in self.rules}
         for s in starters:
             if s["id"] in have or (s["id"] in self.deleted_starters and not force):
                 continue
@@ -274,8 +294,8 @@ class RulesStore:
         if force:
             self.deleted_starters = []
         if added:
-            self.save("seed", f"{added} starter rules")
-        return added
+            self.save("seed", f"starter rules v{self.starter_version}")
+        return max(added, 0)
 
     def find(self, kind: str, pattern: str, brand="any", direction="any", source="any") -> dict | None:
         key = norm(pattern)
