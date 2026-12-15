@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:42:30",
+ "updated_at": "2026-12-15 14:42:57",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1985,6 +1985,22 @@
    "note": "Սովորել է ստուգման էջից · պահեստ գազ",
    "created_at": "2026-12-15 14:42:30",
    "updated_at": "2026-12-15 14:42:30"
+  },
+  {
+   "id": "u-5ca2445368",
+   "kind": "keyword",
+   "pattern": "նոտարի գումար",
+   "group": "other_ops",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · նոտարի գումար",
+   "created_at": "2026-12-15 14:42:57",
+   "updated_at": "2026-12-15 14:42:57"
   }
  ],
  "overrides": {
@@ -2833,6 +2849,12 @@
    "at": "2026-12-15 14:42:30",
    "vendor": "",
    "purpose": "պահեստ գազ"
+  },
+  "0b4de8e7ce42cd0a": {
+   "group": "other_ops",
+   "at": "2026-12-15 14:42:57",
+   "vendor": "",
+   "purpose": "նոտարի գումար"
   }
  },
  "approvals": [
