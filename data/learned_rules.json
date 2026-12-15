@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:40:38",
+ "updated_at": "2026-12-15 14:42:15",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1953,6 +1953,22 @@
    "note": "Սովորել է ստուգման էջից · հնդիկ բանվոր",
    "created_at": "2026-12-15 14:40:38",
    "updated_at": "2026-12-15 14:40:38"
+  },
+  {
+   "id": "u-380333ff7a",
+   "kind": "keyword",
+   "pattern": "բեռնատար մեքենա",
+   "group": "transport",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · 2 բեռնատար մեքենա",
+   "created_at": "2026-12-15 14:42:15",
+   "updated_at": "2026-12-15 14:42:15"
   }
  ],
  "overrides": {
@@ -2789,6 +2805,12 @@
    "at": "2026-12-15 14:40:38",
    "vendor": "",
    "purpose": "հնդիկ բանվոր"
+  },
+  "b9ecb29a5476b671": {
+   "group": "transport",
+   "at": "2026-12-15 14:42:15",
+   "vendor": "",
+   "purpose": "2 բեռնատար մեքենա"
   }
  },
  "approvals": [
