@@ -24,9 +24,14 @@ LOCAL_FALLBACKS = [DATA_DIR / "Cash-Flow-Ch-N.xlsx", DATA_DIR / "cashflow.xlsx"]
 CACHE_TTL_SECONDS = 600  # 10 minutes
 
 # Rulebook persistence (JSON is the source of truth; SQLite keeps rules + audit log).
-RULES_JSON = DATA_DIR / "rules_store.json"
+RULES_JSON = DATA_DIR / "learned_rules.json"
+LEGACY_RULES_JSON = DATA_DIR / "rules_store.json"  # name used by the first version
+GITHUB_RULES_PATH = "data/learned_rules.json"     # path inside the GitHub repo (overridable via secrets)
+# Branch the rulebook is committed to. A separate branch keeps Streamlit Cloud from redeploying the app
+# on every saved rule; set GITHUB_BRANCH = "main" in secrets to keep it next to the code instead.
+GITHUB_RULES_BRANCH = "cashflow-rules"
 RULES_DB = DATA_DIR / "rules.db"
-DROPBOX_RULES_PATH = "/CashFlow/rules_store.json"  # overridable via secrets
+DROPBOX_RULES_PATH = "/CashFlow/learned_rules.json"  # overridable via secrets
 
 # Expanded group panels show this many rows before the "show all" toggle.
 ROWS_PREVIEW = 15
@@ -136,19 +141,23 @@ _g("marketing", "Մարքեթինգային եվ գովազդային ծախսե
 _g("representation", "Ներկայացուցչական ծախսեր", "op", "7", "", "🥂")
 _g("bank_fees", "Բանկային ծախսեր", "op", "8", "", "🏦")
 _g("taxes", "Հարկեր եվ տուրքեր", "op", "11", "Հարկեր", "🧾")
-_g("tax_refund", "Հարկերի վերադարձ", "op", "11", "դրական մուտք՝ Հարկեր բաժնում", "↩️")
+_g("tax_refund", "Հարկերի վերադարձ", "in", "11", "Վերադարձ հարկատուի հաշվին", "↩️")
 # Investing & financing
 _g("capex", "Կապիտալ ծախսեր / CapEx", "fin", "", "Շինանյութ և սարքավորումներ", "🏗️")
 _g("loan_principal", "Վարկի մայր գումարի մարում", "fin", "", "Վարկեր և տոկոսներ", "🏛️")
 _g("loan_interest", "Վարկի տոկոսի մարում", "fin", "10", "Բանկային տոկոսների ծախսեր", "💹")
-_g("borrowings", "Փոխառություններ և վերադարձներ", "fin", "", "Ներխմբային փոխառություններ", "🔁")
-_g("loan_return_in", "Փոխառության վերադարձ", "fin", "", "մեզ վերադարձված փոխառություն (մուտք)", "↩️")
+_g("borrowings", "Փոխառություններ և վերադարձներ", "int", "", "Ներխմբային փոխառություններ", "🔁")
+_g("loan_return_in", "Փոխառության վերադարձ", "int", "", "մեզ վերադարձված փոխառություն (մուտք)", "↩️")
 # Internal
 _g("internal", "Ներքին տեղաշարժեր", "int", "", "Բանկ ↔ Դրամարկղ · հաշիվների միջև", "⇄")
 # Fallback
 _g("unclassified", "Չդասակարգված", "unc", "", "սպասում է ստուգման", "❓")
 
 UNCLASSIFIED = "unclassified"
+
+# Inflow rows on the main page: 1 = actual sales (the 100% base for every expense %), 2 = everything else.
+SALES_GROUPS = ["sales"]
+OTHER_INFLOW_GROUPS = ["other_income", "tax_refund", "tips"]
 
 # Groups renamed in later versions: old keys found in saved rules / row fixes are mapped here.
 GROUP_ALIASES = {"pos_sales": "sales", "cash_sales": "sales"}
@@ -163,18 +172,18 @@ def resolve_group(g) -> str:
     return g if g in GROUPS else UNCLASSIFIED
 
 BLOCKS = [
-    ("in", "ՄՈՒՏՔԵՐ", "Գործառնական մուտքեր"),
-    ("op", "ԵԼՔԵՐ", "Գործառնական ելքեր · P&L հոդվածներով"),
-    ("fin", "ՆԵՐԴՐՈՒՄՆԵՐ ԵՎ ՖԻՆԱՆՍԱՎՈՐՈՒՄ", "CapEx · վարկեր · փոխառություններ"),
-    ("int", "ՆԵՐՔԻՆ ՏԵՂԱՇԱՐԺԵՐ", "Բանկ ↔ Դրամարկղ · հաշիվների միջև"),
+    ("in", "ՄՈՒՏՔԵՐ", "Վաճառք (100% բազա) և այլ մուտքեր"),
+    ("op", "ԳՈՐԾԱՌՆԱԿԱՆ ԵԼՔԵՐ", "մեծից փոքր · % իրական վաճառքից"),
+    ("fin", "ԿԱՊԻՏԱԼ ԾԱԽՍԵՐ ԵՎ ՎԱՐԿԵՐ", "CapEx · բանկային վարկի մարում և տոկոսներ"),
+    ("int", "🔄 ՆԵՐՔԻՆ ՏԵՂԱՇԱՐԺԵՐ ԵՎ ՓՈԽԱՌՈՒԹՅՈՒՆՆԵՐ", "չեն մտնում վաճառքի և ծախսերի մեջ"),
     ("unc", "ՉԴԱՍԱԿԱՐԳՎԱԾ", "Ստուգեք «Ստուգում և Հաստատում» էջում"),
 ]
 
 BLOCK_TOTAL_LABEL = {
     "in": "Ընդամենը մուտքեր",
     "op": "Ընդամենը ելքեր",
-    "fin": "Ընդամենը ներդրումներ և ֆինանսավորում",
-    "int": "Ներքին տեղաշարժերի մնացորդ",
+    "fin": "Ընդամենը CapEx և վարկեր",
+    "int": "Ընդամենը ներքին տեղաշարժեր և փոխառություններ",
     "unc": "Ընդամենը չդասակարգված",
 }
 
