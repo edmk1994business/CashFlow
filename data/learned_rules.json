@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:28:14",
+ "updated_at": "2026-12-15 11:28:22",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1649,6 +1649,22 @@
    "note": "Սովորել է ստուգման էջից · վոկի քայքայող նոյււթ",
    "created_at": "2026-12-15 11:28:14",
    "updated_at": "2026-12-15 11:28:14"
+  },
+  {
+   "id": "u-380ba3ba3d",
+   "kind": "keyword",
+   "pattern": "կանաչ ոլոռ",
+   "group": "cogs",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · կանաչ ոլոռ",
+   "created_at": "2026-12-15 11:28:22",
+   "updated_at": "2026-12-15 11:28:22"
   }
  ],
  "overrides": {
@@ -2059,6 +2075,12 @@
    "at": "2026-12-15 11:28:14",
    "vendor": "",
    "purpose": "վոկի քայքայող նոյււթ"
+  },
+  "d9564738653d7abc": {
+   "group": "cogs",
+   "at": "2026-12-15 11:28:22",
+   "vendor": "",
+   "purpose": "կանաչ ոլոռ"
   }
  },
  "approvals": [],
