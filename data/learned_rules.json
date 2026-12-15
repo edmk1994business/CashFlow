@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:40:19",
+ "updated_at": "2026-12-15 14:40:38",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1937,6 +1937,22 @@
    "note": "Սովորել է ստուգման էջից · մոււտք Ամերիայի քարտից",
    "created_at": "2026-12-15 14:40:19",
    "updated_at": "2026-12-15 14:40:19"
+  },
+  {
+   "id": "u-ecb6b54af5",
+   "kind": "keyword",
+   "pattern": "հնդիկ բանվոր",
+   "group": "salary",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · հնդիկ բանվոր",
+   "created_at": "2026-12-15 14:40:38",
+   "updated_at": "2026-12-15 14:40:38"
   }
  ],
  "overrides": {
@@ -2683,6 +2699,96 @@
    "at": "2026-12-15 14:40:19",
    "vendor": "",
    "purpose": "մոււտք Ամերիայի քարտից"
+  },
+  "fd808a7e90c6db2f": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "e380097f656692b6": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "96372f829771c26e": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "491e27a23db53d54": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "5b94e1f274139cc4": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "26f6dad7155e6eea": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "c33e8d5f820bb00a": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "82b16e970255a80e": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "312e3eeb9e79a1a6": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "14bba6cea1d9eb67": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "a539a4e6e82b6b1f": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "482dcc40712c4c77": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "00bda709ea5278e7": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "ec18f033939698a1": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
+  },
+  "ca584208c1115114": {
+   "group": "salary",
+   "at": "2026-12-15 14:40:38",
+   "vendor": "",
+   "purpose": "հնդիկ բանվոր"
   }
  },
  "approvals": [
