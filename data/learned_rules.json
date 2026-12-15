@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:28:57",
+ "updated_at": "2026-12-15 14:35:08",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1713,6 +1713,22 @@
    "note": "Սովորել է ստուգման էջից · անանուխ",
    "created_at": "2026-12-15 11:28:42",
    "updated_at": "2026-12-15 11:28:42"
+  },
+  {
+   "id": "u-a7aa7673b1",
+   "kind": "keyword",
+   "pattern": "փոխաոււթյան տրամարդրում անիին",
+   "group": "borrowings",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · փոխաոււթյան տրամարդրում Անիին",
+   "created_at": "2026-12-15 14:35:08",
+   "updated_at": "2026-12-15 14:35:08"
   }
  ],
  "overrides": {
@@ -2147,6 +2163,12 @@
    "at": "2026-12-15 11:28:42",
    "vendor": "",
    "purpose": "անանուխ"
+  },
+  "9d621fbb6ce1e93a": {
+   "group": "borrowings",
+   "at": "2026-12-15 14:35:08",
+   "vendor": "",
+   "purpose": "փոխաոււթյան տրամարդրում Անիին"
   }
  },
  "approvals": [
