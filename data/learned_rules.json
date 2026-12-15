@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:47:58",
+ "updated_at": "2026-12-15 14:48:12",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2321,6 +2321,22 @@
    "note": "Սովորել է ստուգման էջից · HAACP աաքում",
    "created_at": "2026-12-15 14:47:58",
    "updated_at": "2026-12-15 14:47:58"
+  },
+  {
+   "id": "u-f370a2f081",
+   "kind": "keyword",
+   "pattern": "անի սեփալանատեր",
+   "group": "borrowings",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · Անի սեփալանատեր",
+   "created_at": "2026-12-15 14:48:12",
+   "updated_at": "2026-12-15 14:48:12"
   }
  ],
  "overrides": {
@@ -3313,6 +3329,12 @@
    "at": "2026-12-15 14:47:58",
    "vendor": "",
    "purpose": "HAACP աաքում"
+  },
+  "1e72ff8b656ba7f9": {
+   "group": "borrowings",
+   "at": "2026-12-15 14:48:12",
+   "vendor": "",
+   "purpose": "Անի սեփալանատեր"
   }
  },
  "approvals": [
