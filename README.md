@@ -44,9 +44,18 @@ Several bank sheets for the same brand and month are combined: opening balances 
 
 On the review page choose a group, *Remember by Vendor* or *Remember by Keyword*, and **Save & Remember Forever**. Fixing a row in the audit table also writes a rule (by vendor, or by purpose when the vendor already appears in other groups, e.g. a bank that sends both POS money and loan payments).
 
-### Where the rulebook lives
+### Where the rulebook lives (permanent memory)
 
-`data/rules_store.json` (source of truth) and `data/rules.db` (SQLite mirror + approvals + change log). **Streamlit Cloud wipes local files on every restart or redeploy**, so for production set the Dropbox secrets (see `.streamlit/secrets.toml.example`): the JSON is then pulled at start-up and pushed after every change. Without them, export a backup `.xlsx` from the Rulebook page from time to time (you can also commit `data/rules_store.json` to the repo as a baseline).
+Every save (Save & Remember Forever, an audit fix, an import) writes `data/learned_rules.json` locally and then
+pushes the same JSON to:
+
+1. **GitHub** (primary): committed to `data/learned_rules.json` in your repo via the Contents API, on the
+   `cashflow-rules` branch by default (created automatically) so a saved rule does not redeploy the app.
+   Needs `GITHUB_TOKEN` (fine-grained, Contents: Read and write) and `GITHUB_REPO` in secrets.
+2. **Dropbox** (secondary, optional): `DROPBOX_*` secrets.
+
+On start-up the newest copy among local disk, GitHub and Dropbox is used, so a Streamlit Cloud reboot loses nothing.
+Page 3 also exports/imports the rulebook as `.json` or `.xlsx`. Vendor and keyword rules apply to bank and cash alike.
 
 ## Deploy to Streamlit Community Cloud
 
