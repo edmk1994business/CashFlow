@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:28:05",
+ "updated_at": "2026-12-15 11:28:14",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1633,6 +1633,22 @@
    "note": "Սովորել է ստուգման էջից · առաքում սիթի+ սպասարկում",
    "created_at": "2026-12-15 11:28:05",
    "updated_at": "2026-12-15 11:28:05"
+  },
+  {
+   "id": "u-c2c81ca2ad",
+   "kind": "keyword",
+   "pattern": "վոկի քայքայող նոյււթ",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · վոկի քայքայող նոյււթ",
+   "created_at": "2026-12-15 11:28:14",
+   "updated_at": "2026-12-15 11:28:14"
   }
  ],
  "overrides": {
@@ -2037,6 +2053,12 @@
    "at": "2026-12-15 11:28:05",
    "vendor": "",
    "purpose": "առաքում սիթի+ սպասարկում"
+  },
+  "ba5137914f5460ea": {
+   "group": "supplies",
+   "at": "2026-12-15 11:28:14",
+   "vendor": "",
+   "purpose": "վոկի քայքայող նոյււթ"
   }
  },
  "approvals": [],
