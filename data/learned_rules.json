@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:17:44",
+ "updated_at": "2026-12-15 11:18:05",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -945,6 +945,22 @@
    "note": "Սովորել է ստուգման էջից · Ռոբերտ Աբրամյան աշխաավարձ",
    "created_at": "2026-12-15 11:17:44",
    "updated_at": "2026-12-15 11:17:44"
+  },
+  {
+   "id": "u-bcc97aa572",
+   "kind": "keyword",
+   "pattern": "կաֆելի տեղադրում",
+   "group": "capex",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · կաֆելի տեղադրում,",
+   "created_at": "2026-12-15 11:18:05",
+   "updated_at": "2026-12-15 11:18:05"
   }
  ],
  "overrides": {
@@ -1049,6 +1065,12 @@
    "at": "2026-12-15 11:17:44",
    "vendor": "",
    "purpose": "Ռոբերտ Աբրամյան աշխաավարձ"
+  },
+  "82ab5cc6453e3af2": {
+   "group": "capex",
+   "at": "2026-12-15 11:18:05",
+   "vendor": "",
+   "purpose": "կաֆելի տեղադրում,"
   }
  },
  "approvals": [],
