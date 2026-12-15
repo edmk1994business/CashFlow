@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:16:35",
+ "updated_at": "2026-12-15 11:16:43",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -849,6 +849,22 @@
    "note": "Սովորել է ստուգման էջից · մուտք քարտից",
    "created_at": "2026-12-15 11:16:35",
    "updated_at": "2026-12-15 11:16:35"
+  },
+  {
+   "id": "u-ea8914b5d2",
+   "kind": "keyword",
+   "pattern": "սեզոնային աեվտրի տոււգանք",
+   "group": "taxes",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · սեզոնային աևտրի տոււգանք",
+   "created_at": "2026-12-15 11:16:43",
+   "updated_at": "2026-12-15 11:16:43"
   }
  ],
  "overrides": {
@@ -905,6 +921,12 @@
    "at": "2026-12-15 11:16:35",
    "vendor": "",
    "purpose": "մուտք քարտից"
+  },
+  "38bd671d87aac30a": {
+   "group": "taxes",
+   "at": "2026-12-15 11:16:43",
+   "vendor": "",
+   "purpose": "սեզոնային աևտրի տոււգանք"
   }
  },
  "approvals": [],
