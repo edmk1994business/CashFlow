@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:39:33",
+ "updated_at": "2026-12-15 14:39:55",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1905,6 +1905,22 @@
    "note": "Սովորել է ստուգման էջից · Անճու /սրահի մաքրություն 2-րդ հերթափոխ",
    "created_at": "2026-12-15 14:39:33",
    "updated_at": "2026-12-15 14:39:33"
+  },
+  {
+   "id": "u-426bcf5f2d",
+   "kind": "keyword",
+   "pattern": "պրակտիկա",
+   "group": "salary",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · Անահիտ պրակտիկա",
+   "created_at": "2026-12-15 14:39:55",
+   "updated_at": "2026-12-15 14:39:55"
   }
  ],
  "overrides": {
@@ -2633,6 +2649,12 @@
    "at": "2026-12-15 14:39:33",
    "vendor": "",
    "purpose": "Անճու /սրահի մաքրություն 2-րդ հերթափոխ"
+  },
+  "8ea0e63815c4e8fc": {
+   "group": "salary",
+   "at": "2026-12-15 14:39:55",
+   "vendor": "",
+   "purpose": "Անահիտ պրակտիկա"
   }
  },
  "approvals": [
