@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:50:11",
+ "updated_at": "2026-12-15 14:50:26",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2449,6 +2449,22 @@
    "note": "Սովորել է ստուգման էջից · ացետոն",
    "created_at": "2026-12-15 14:50:11",
    "updated_at": "2026-12-15 14:50:11"
+  },
+  {
+   "id": "u-0c2bb3b693",
+   "kind": "keyword",
+   "pattern": "միջնորդավճար փոխանցման",
+   "group": "bank_fees",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · միջնորդավճար փոխանցման",
+   "created_at": "2026-12-15 14:50:26",
+   "updated_at": "2026-12-15 14:50:26"
   }
  ],
  "overrides": {
@@ -3489,6 +3505,12 @@
    "at": "2026-12-15 14:50:11",
    "vendor": "",
    "purpose": "ացետոն"
+  },
+  "cb85566edd6e1bea": {
+   "group": "bank_fees",
+   "at": "2026-12-15 14:50:26",
+   "vendor": "",
+   "purpose": "միջնորդավճար փոխանցման"
   }
  },
  "approvals": [
