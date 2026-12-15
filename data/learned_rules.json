@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:15:39",
+ "updated_at": "2026-12-15 11:15:48",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -769,6 +769,22 @@
    "note": "Սովորել է ստուգման էջից · Համաձայն հաշիվ A7725138091",
    "created_at": "2026-12-15 11:15:39",
    "updated_at": "2026-12-15 11:15:39"
+  },
+  {
+   "id": "u-669ed4d095",
+   "kind": "keyword",
+   "pattern": "մուտք ամերիայի հաշվեհամարին",
+   "group": "internal",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · մուտք Ամերիայի հաշվեհամարին",
+   "created_at": "2026-12-15 11:15:48",
+   "updated_at": "2026-12-15 11:15:48"
   }
  ],
  "overrides": {
@@ -777,6 +793,12 @@
    "at": "2026-12-15 11:15:39",
    "vendor": "«էՅՋԻ ԳՐՈՒՊ» ՍՊԸ",
    "purpose": "Համաձայն հաշիվ A7725138091"
+  },
+  "f6abaa3bce1fd792": {
+   "group": "internal",
+   "at": "2026-12-15 11:15:48",
+   "vendor": "",
+   "purpose": "մուտք Ամերիայի հաշվեհամարին"
   }
  },
  "approvals": [],
