@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:46:22",
+ "updated_at": "2026-12-15 14:46:41",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2209,6 +2209,22 @@
    "note": "Սովորել է ստուգման էջից · սիլիկոն",
    "created_at": "2026-12-15 14:46:22",
    "updated_at": "2026-12-15 14:46:22"
+  },
+  {
+   "id": "u-a494462f03",
+   "kind": "keyword",
+   "pattern": "կասայում ավելացած գումար",
+   "group": "other_income",
+   "match": "contains",
+   "brand": "any",
+   "direction": "in",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · կասայում ավելացած գումար",
+   "created_at": "2026-12-15 14:46:41",
+   "updated_at": "2026-12-15 14:46:41"
   }
  ],
  "overrides": {
@@ -3159,6 +3175,12 @@
    "at": "2026-12-15 14:46:22",
    "vendor": "",
    "purpose": "սիլիկոն"
+  },
+  "60f64c6ea5f8c914": {
+   "group": "other_income",
+   "at": "2026-12-15 14:46:41",
+   "vendor": "",
+   "purpose": "կասայում ավելացած գումար"
   }
  },
  "approvals": [
