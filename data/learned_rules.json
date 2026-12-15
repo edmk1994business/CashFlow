@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:18:26",
+ "updated_at": "2026-12-15 11:18:35",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -993,6 +993,22 @@
    "note": "Սովորել է ստուգման էջից · Ալբերտ Գուլքանյան",
    "created_at": "2026-12-15 11:18:26",
    "updated_at": "2026-12-15 11:18:26"
+  },
+  {
+   "id": "u-8bba382aa2",
+   "kind": "keyword",
+   "pattern": "մամյան դմիտրի",
+   "group": "salary",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · Մամյան Դմիտրի",
+   "created_at": "2026-12-15 11:18:35",
+   "updated_at": "2026-12-15 11:18:35"
   }
  ],
  "overrides": {
@@ -1121,6 +1137,18 @@
    "at": "2026-12-15 11:18:26",
    "vendor": "",
    "purpose": "Ալբերտ Գուլքանյան"
+  },
+  "46712d6b644eadea": {
+   "group": "salary",
+   "at": "2026-12-15 11:18:35",
+   "vendor": "",
+   "purpose": "Մամյան Դմիտրի"
+  },
+  "c5fa993b10f51c8f": {
+   "group": "salary",
+   "at": "2026-12-15 11:18:35",
+   "vendor": "",
+   "purpose": "Մամյան Դմիտրի"
   }
  },
  "approvals": [],
