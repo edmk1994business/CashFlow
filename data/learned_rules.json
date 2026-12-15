@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:16:11",
+ "updated_at": "2026-12-15 11:16:21",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -817,6 +817,22 @@
    "note": "Սովորել է ստուգման էջից · գազի և հոսանքի գումար /պահեստ",
    "created_at": "2026-12-15 11:16:11",
    "updated_at": "2026-12-15 11:16:11"
+  },
+  {
+   "id": "u-473c7446f5",
+   "kind": "keyword",
+   "pattern": "մուտք ակբայի հաշվվեհամարին",
+   "group": "internal",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · մուտք Ակբայի հաշվվեհամարին",
+   "created_at": "2026-12-15 11:16:21",
+   "updated_at": "2026-12-15 11:16:21"
   }
  ],
  "overrides": {
@@ -843,6 +859,18 @@
    "at": "2026-12-15 11:16:11",
    "vendor": "",
    "purpose": "գազի և հոսանքի գումար /պահեստ"
+  },
+  "2d89fd5b01ec9939": {
+   "group": "internal",
+   "at": "2026-12-15 11:16:21",
+   "vendor": "",
+   "purpose": "մուտք Ակբայի հաշվվեհամարին"
+  },
+  "beff4e0ded9bf687": {
+   "group": "internal",
+   "at": "2026-12-15 11:16:21",
+   "vendor": "",
+   "purpose": "մուտք Ակբայի հաշվվեհամարին"
   }
  },
  "approvals": [],
