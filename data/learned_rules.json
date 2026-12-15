@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:27:21",
+ "updated_at": "2026-12-15 11:27:32",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1553,6 +1553,22 @@
    "note": "Սովորել է ստուգման էջից · ոուկոլա",
    "created_at": "2026-12-15 11:27:21",
    "updated_at": "2026-12-15 11:27:21"
+  },
+  {
+   "id": "u-23e428171f",
+   "kind": "keyword",
+   "pattern": "առաքման ծաայության գումար",
+   "group": "transport",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · առաքման ծաայության գումար",
+   "created_at": "2026-12-15 11:27:32",
+   "updated_at": "2026-12-15 11:27:32"
   }
  ],
  "overrides": {
@@ -1909,6 +1925,18 @@
    "at": "2026-12-15 11:27:21",
    "vendor": "",
    "purpose": "ոուկոլա"
+  },
+  "1ab30da9c95c182a": {
+   "group": "transport",
+   "at": "2026-12-15 11:27:32",
+   "vendor": "",
+   "purpose": "առաքման ծաայության գումար"
+  },
+  "f22873b9ad578220": {
+   "group": "transport",
+   "at": "2026-12-15 11:27:32",
+   "vendor": "",
+   "purpose": "առաքման ծաայության գումար"
   }
  },
  "approvals": [],
