@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:22:48",
+ "updated_at": "2026-12-15 11:22:57",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1425,6 +1425,22 @@
    "note": "Սովորել է ստուգման էջից · մերիդիան առաքում",
    "created_at": "2026-12-15 11:22:48",
    "updated_at": "2026-12-15 11:22:48"
+  },
+  {
+   "id": "u-97e9234ca3",
+   "kind": "vendor",
+   "pattern": "Խաչատրյան մոբիլսերվիս ՍՊԸ",
+   "group": "service",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · Կանխավճար",
+   "created_at": "2026-12-15 11:22:57",
+   "updated_at": "2026-12-15 11:22:57"
   }
  ],
  "overrides": {
@@ -1727,6 +1743,18 @@
    "at": "2026-12-15 11:22:48",
    "vendor": "",
    "purpose": "մերիդիան առաքում"
+  },
+  "8f4f7f697b7dbac4": {
+   "group": "service",
+   "at": "2026-12-15 11:22:57",
+   "vendor": "Խաչատրյան մոբիլսերվիս ՍՊԸ",
+   "purpose": "Կանխավճար"
+  },
+  "235278ed55a6ad35": {
+   "group": "service",
+   "at": "2026-12-15 11:22:57",
+   "vendor": "Խաչատրյան մոբիլսերվիս ՍՊԸ",
+   "purpose": "Կանխավճար"
   }
  },
  "approvals": [],
