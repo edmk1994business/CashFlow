@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:47:27",
+ "updated_at": "2026-12-15 14:47:42",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2289,6 +2289,22 @@
    "note": "Սովորել է ստուգման էջից · պահեստից տաքսու գումար",
    "created_at": "2026-12-15 14:47:27",
    "updated_at": "2026-12-15 14:47:27"
+  },
+  {
+   "id": "u-c7305c0894",
+   "kind": "keyword",
+   "pattern": "դեղատուփի համալրում",
+   "group": "staff_taxi",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · դեղատուփի համալրում",
+   "created_at": "2026-12-15 14:47:42",
+   "updated_at": "2026-12-15 14:47:42"
   }
  ],
  "overrides": {
@@ -3269,6 +3285,12 @@
    "at": "2026-12-15 14:47:27",
    "vendor": "",
    "purpose": "պահեստից տաքսու գումար"
+  },
+  "8674e70c4620c2a9": {
+   "group": "staff_taxi",
+   "at": "2026-12-15 14:47:42",
+   "vendor": "",
+   "purpose": "դեղատուփի համալրում"
   }
  },
  "approvals": [
