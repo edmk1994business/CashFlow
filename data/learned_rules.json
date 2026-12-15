@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:20:29",
+ "updated_at": "2026-12-15 11:20:37",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1185,6 +1185,22 @@
    "note": "Սովորել է ստուգման էջից · robot couupe/սոլոմենկա",
    "created_at": "2026-12-15 11:20:29",
    "updated_at": "2026-12-15 11:20:29"
+  },
+  {
+   "id": "u-40fc0d9398",
+   "kind": "keyword",
+   "pattern": "շին մատերիալ",
+   "group": "capex",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · շին մատերիալ",
+   "created_at": "2026-12-15 11:20:37",
+   "updated_at": "2026-12-15 11:20:37"
   }
  ],
  "overrides": {
@@ -1397,6 +1413,12 @@
    "at": "2026-12-15 11:20:29",
    "vendor": "",
    "purpose": "robot couupe/սոլոմենկա"
+  },
+  "b6e51c18fd539b07": {
+   "group": "capex",
+   "at": "2026-12-15 11:20:37",
+   "vendor": "",
+   "purpose": "շին մատերիալ"
   }
  },
  "approvals": [],
