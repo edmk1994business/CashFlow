@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:35:47",
+ "updated_at": "2026-12-15 14:36:02",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1761,6 +1761,22 @@
    "note": "Սովորել է ստուգման էջից · մոււտք Ակբայի հաշվեհամարին",
    "created_at": "2026-12-15 14:35:47",
    "updated_at": "2026-12-15 14:35:47"
+  },
+  {
+   "id": "u-9fe8627373",
+   "kind": "keyword",
+   "pattern": "պահեստ հոսանք",
+   "group": "electricity",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · պահեստ հոսանք",
+   "created_at": "2026-12-15 14:36:02",
+   "updated_at": "2026-12-15 14:36:02"
   }
  ],
  "overrides": {
@@ -2219,6 +2235,12 @@
    "at": "2026-12-15 14:35:47",
    "vendor": "",
    "purpose": "մոււտք Ակբայի հաշվեհամարին"
+  },
+  "2b04b18f5a3bcad6": {
+   "group": "electricity",
+   "at": "2026-12-15 14:36:02",
+   "vendor": "",
+   "purpose": "պահեստ հոսանք"
   }
  },
  "approvals": [
