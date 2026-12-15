@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:48:44",
+ "updated_at": "2026-12-15 14:48:55",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2385,6 +2385,22 @@
    "note": "Սովորել է ստուգման էջից · սկոչ",
    "created_at": "2026-12-15 14:48:44",
    "updated_at": "2026-12-15 14:48:44"
+  },
+  {
+   "id": "u-31b529f3b0",
+   "kind": "keyword",
+   "pattern": "ծորակի խողովակ",
+   "group": "small_kitchen",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · ծորակի խողովակ",
+   "created_at": "2026-12-15 14:48:55",
+   "updated_at": "2026-12-15 14:48:55"
   }
  ],
  "overrides": {
@@ -3401,6 +3417,12 @@
    "at": "2026-12-15 14:48:44",
    "vendor": "",
    "purpose": "սկոչ"
+  },
+  "25f293cc6e3dfd78": {
+   "group": "small_kitchen",
+   "at": "2026-12-15 14:48:55",
+   "vendor": "",
+   "purpose": "ծորակի խողովակ"
   }
  },
  "approvals": [
