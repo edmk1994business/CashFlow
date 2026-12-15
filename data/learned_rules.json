@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:26:38",
+ "updated_at": "2026-12-15 11:27:03",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1505,6 +1505,22 @@
    "note": "Սովորել է ստուգման էջից · տեռմինալի գումար",
    "created_at": "2026-12-15 11:26:38",
    "updated_at": "2026-12-15 11:26:38"
+  },
+  {
+   "id": "u-8c896fcc12",
+   "kind": "keyword",
+   "pattern": "բեռնափոխադրում",
+   "group": "transport",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · բեռնափոխադրում",
+   "created_at": "2026-12-15 11:27:03",
+   "updated_at": "2026-12-15 11:27:03"
   }
  ],
  "overrides": {
@@ -1843,6 +1859,12 @@
    "at": "2026-12-15 11:26:38",
    "vendor": "",
    "purpose": "տեռմինալի գումար"
+  },
+  "d8be2eac3ce3f877": {
+   "group": "transport",
+   "at": "2026-12-15 11:27:03",
+   "vendor": "",
+   "purpose": "բեռնափոխադրում"
   }
  },
  "approvals": [],
