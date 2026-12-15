@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:19:20",
+ "updated_at": "2026-12-15 11:19:32",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1073,6 +1073,22 @@
    "note": "Սովորել է ստուգման էջից · էլեկտրականոււթյան գումար/Աբուլ",
    "created_at": "2026-12-15 11:19:20",
    "updated_at": "2026-12-15 11:19:20"
+  },
+  {
+   "id": "u-50e11c9be4",
+   "kind": "vendor",
+   "pattern": "Սերժիկ Ղազարյան ԱՁ",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · Պարտքի մարում",
+   "created_at": "2026-12-15 11:19:32",
+   "updated_at": "2026-12-15 11:19:32"
   }
  ],
  "overrides": {
@@ -1243,6 +1259,12 @@
    "at": "2026-12-15 11:19:20",
    "vendor": "",
    "purpose": "էլեկտրականոււթյան գումար/Աբուլ"
+  },
+  "b54f7aceca941609": {
+   "group": "supplies",
+   "at": "2026-12-15 11:19:32",
+   "vendor": "Սերժիկ Ղազարյան ԱՁ",
+   "purpose": "Պարտքի մարում"
   }
  },
  "approvals": [],
