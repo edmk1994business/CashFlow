@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:50:26",
+ "updated_at": "2026-12-15 14:50:36",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2465,6 +2465,22 @@
    "note": "Սովորել է ստուգման էջից · միջնորդավճար փոխանցման",
    "created_at": "2026-12-15 14:50:26",
    "updated_at": "2026-12-15 14:50:26"
+  },
+  {
+   "id": "u-5181968b5e",
+   "kind": "keyword",
+   "pattern": "ջերմաչափ",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · ջերմաչափ",
+   "created_at": "2026-12-15 14:50:36",
+   "updated_at": "2026-12-15 14:50:36"
   }
  ],
  "overrides": {
@@ -3511,6 +3527,12 @@
    "at": "2026-12-15 14:50:26",
    "vendor": "",
    "purpose": "միջնորդավճար փոխանցման"
+  },
+  "37fd99541590e035": {
+   "group": "supplies",
+   "at": "2026-12-15 14:50:36",
+   "vendor": "",
+   "purpose": "ջերմաչափ"
   }
  },
  "approvals": [
