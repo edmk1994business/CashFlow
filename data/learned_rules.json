@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:28:28",
+ "updated_at": "2026-12-15 11:28:35",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1681,6 +1681,22 @@
    "note": "Սովորել է ստուգման էջից · ոլո",
    "created_at": "2026-12-15 11:28:28",
    "updated_at": "2026-12-15 11:28:28"
+  },
+  {
+   "id": "u-003b01916c",
+   "kind": "keyword",
+   "pattern": "ռոււկոլա նանա",
+   "group": "cogs",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · ռոււկոլա/նանա",
+   "created_at": "2026-12-15 11:28:35",
+   "updated_at": "2026-12-15 11:28:35"
   }
  ],
  "overrides": {
@@ -2103,6 +2119,12 @@
    "at": "2026-12-15 11:28:28",
    "vendor": "",
    "purpose": "ոլո"
+  },
+  "7783ed7481e98e0e": {
+   "group": "cogs",
+   "at": "2026-12-15 11:28:35",
+   "vendor": "",
+   "purpose": "ռոււկոլա/նանա"
   }
  },
  "approvals": [],
