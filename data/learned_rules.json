@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:20:54",
+ "updated_at": "2026-12-15 11:21:06",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1233,6 +1233,22 @@
    "note": "Սովորել է ստուգման էջից · ջրի արտահոսքի ստուգում",
    "created_at": "2026-12-15 11:20:54",
    "updated_at": "2026-12-15 11:20:54"
+  },
+  {
+   "id": "u-d5d3076b6e",
+   "kind": "keyword",
+   "pattern": "անի սեփականատեր",
+   "group": "borrowings",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · Անի սեփականատեր",
+   "created_at": "2026-12-15 11:21:06",
+   "updated_at": "2026-12-15 11:21:06"
   }
  ],
  "overrides": {
@@ -1463,6 +1479,12 @@
    "at": "2026-12-15 11:20:54",
    "vendor": "",
    "purpose": "ջրի արտահոսքի ստուգում"
+  },
+  "a32037b7080e606a": {
+   "group": "borrowings",
+   "at": "2026-12-15 11:21:06",
+   "vendor": "",
+   "purpose": "Անի սեփականատեր"
   }
  },
  "approvals": [],
