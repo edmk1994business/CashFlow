@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:15:16",
+ "updated_at": "2026-12-15 11:15:39",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -753,9 +753,32 @@
    "note": "",
    "created_at": "2026-12-15 11:15:16",
    "updated_at": "2026-12-15 11:15:16"
+  },
+  {
+   "id": "u-6c4a576195",
+   "kind": "vendor",
+   "pattern": "«էՅՋԻ ԳՐՈՒՊ» ՍՊԸ",
+   "group": "capex",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · Համաձայն հաշիվ A7725138091",
+   "created_at": "2026-12-15 11:15:39",
+   "updated_at": "2026-12-15 11:15:39"
   }
  ],
- "overrides": {},
+ "overrides": {
+  "c47e126d1464e55e": {
+   "group": "capex",
+   "at": "2026-12-15 11:15:39",
+   "vendor": "«էՅՋԻ ԳՐՈՒՊ» ՍՊԸ",
+   "purpose": "Համաձայն հաշիվ A7725138091"
+  }
+ },
  "approvals": [],
  "deleted_starters": [],
  "starter_version": 3
