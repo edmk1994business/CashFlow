@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:50:46",
+ "updated_at": "2026-12-15 14:50:59",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -3631,6 +3631,41 @@
     "loan_interest": -1237097.6,
     "borrowings": 4535800.0,
     "internal": 7212070.0
+   },
+   "note": ""
+  },
+  {
+   "at": "2026-12-15 14:50:59",
+   "brand": "chinatown",
+   "periods": [
+    "2026-10"
+   ],
+   "rows": 417,
+   "unclassified": 0,
+   "totals": {
+    "opening": 2200000.0,
+    "closing": 197976.0,
+    "sales": 5323600.0,
+    "other_income": 8000.0,
+    "cogs": -1768026.0,
+    "electricity": -453000.0,
+    "water": -15000.0,
+    "gas": -37000.0,
+    "supplies": -324290.0,
+    "staff_meals": -60450.0,
+    "transport": -127700.0,
+    "repairs": -125000.0,
+    "small_kitchen": -30150.0,
+    "delivery_fees": -24000.0,
+    "other_ops": -35000.0,
+    "salary": -5107060.0,
+    "staff_taxi": -109250.0,
+    "marketing": -4130.0,
+    "bank_fees": -1200.0,
+    "taxes": -245000.0,
+    "capex": -438000.0,
+    "borrowings": -2914500.0,
+    "internal": 4485132.0
    },
    "note": ""
   }
