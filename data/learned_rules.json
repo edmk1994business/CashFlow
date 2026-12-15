@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:21:18",
+ "updated_at": "2026-12-15 11:21:24",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1265,6 +1265,22 @@
    "note": "Սովորել է ստուգման էջից · մալյարի աշխատանք",
    "created_at": "2026-12-15 11:21:18",
    "updated_at": "2026-12-15 11:21:18"
+  },
+  {
+   "id": "u-60b6450293",
+   "kind": "keyword",
+   "pattern": "կոջի ֆերմենտ",
+   "group": "cogs",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · կոջի ֆերմենտ",
+   "created_at": "2026-12-15 11:21:24",
+   "updated_at": "2026-12-15 11:21:24"
   }
  ],
  "overrides": {
@@ -1507,6 +1523,12 @@
    "at": "2026-12-15 11:21:18",
    "vendor": "",
    "purpose": "մալյարի աշխատանք"
+  },
+  "cc3fa3fd8e04ab88": {
+   "group": "cogs",
+   "at": "2026-12-15 11:21:24",
+   "vendor": "",
+   "purpose": "կոջի ֆերմենտ"
   }
  },
  "approvals": [],
