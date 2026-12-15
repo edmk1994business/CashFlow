@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:49:56",
+ "updated_at": "2026-12-15 14:50:11",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2433,6 +2433,22 @@
    "note": "Սովորել է ստուգման էջից · սոդա",
    "created_at": "2026-12-15 14:49:56",
    "updated_at": "2026-12-15 14:49:56"
+  },
+  {
+   "id": "u-593f622740",
+   "kind": "keyword",
+   "pattern": "ացետոն",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · ացետոն",
+   "created_at": "2026-12-15 14:50:11",
+   "updated_at": "2026-12-15 14:50:11"
   }
  ],
  "overrides": {
@@ -3467,6 +3483,12 @@
    "at": "2026-12-15 14:49:56",
    "vendor": "",
    "purpose": "սոդա"
+  },
+  "9af6e0c4806f33ec": {
+   "group": "supplies",
+   "at": "2026-12-15 14:50:11",
+   "vendor": "",
+   "purpose": "ացետոն"
   }
  },
  "approvals": [
