@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 
 import pandas as pd
 
@@ -31,10 +32,26 @@ FOOD_PREFIX = ("ալյուր|բուս յուղ|բուսայուղ|ձեթ|շաք�
                "սերուցք|ձավար|լոբի|եգիպտացորեն|բրոկոլի|սալաթ|խնձոր|նարինջ|բանան|հյութ|գարեջուր|գինի|օղի|կակաո|"
                "շոկոլադ|ընկույզ|չամիչ|ձիթապտուղ|մայոնեզ|կետչուպ|մանանեխ|իմբիր|կոճապղպեղ|ձմերուկ|սեխ|բադրիջան|"
                "դդմիկ|ծաղկակաղամբ|հնդկաձավար|կաթնաշոռ|յոգուրտ|սպանախ|ազնվամորի|ելակ|կծու|քունջութ|ծնեբեկ|ձվաձեղ|"
-               "նուդլս|noodle|tofu|տոֆու|ձկնե|սաղմոն|ծովախեցգետին|կալմար")
-FOOD_EXACT = "աղ|միս|մսի|հավ|հավի|ձու|ձվի|ձուկ|ձկան|կաթ|հաց|սոխ|թեյ|կգ|գր|լ|լիտր|հատ|տուփ|արկղ|կապոց|փունջ|շիշ"
+               "նուդլս|noodle|tofu|տոֆու|ձկնե|սաղմոն|ծովախեցգետին|կալմար|պոմիդոր|կանաչ սոխ|համեմ|բուլղարական|ճակնդեղ|"
+               "սմբուկ|խաղող|սոյա|կրծքամիս|տավարի|խոզի|հավի")
+FOOD_EXACT = "աղ|միս|մսի|հավ|հավի|ձու|ձվի|ձուկ|ձկան|կաթ|հաց|սոխ|թեյ|կգ|գր|լ|լիտր|հատ|արկղ|կապոց|փունջ|շիշ|լայմ|նուռ"
 
-STARTER_VERSION = 2  # bump when STARTER_RULES change: saved starter rules are refreshed on next start
+# Armenian first names commonly seen in the cash book, and surname endings (-յան, -ունց, -ենց).
+FIRST_NAMES = {norm(n) for n in (
+    "Ջուլիա Գոհար Ռոբերտ Արման Անուշ Սուրեն Հայկ Մելինե Լիանա Աննա Դիանա Վահե Խորեն Ավետիք Դոնարա "
+    "Արամ Արմեն Արթուր Գոռ Դավիթ Տիգրան Կարեն Սամվել Նարեկ Լևոն Գևորգ Հովհաննես Էդգար Վարդան Աշոտ Սերգեյ "
+    "Մարիամ Լիլիթ Նարինե Աստղիկ Սոնա Զարուհի Լուսինե Գայանե Արմինե Սյուզաննա Մերի Էլեն Ելենա Նունե Սիրանուշ "
+    "Ռուզաննա Հասմիկ Քրիստինե Ալինա Անի Մանե Տաթևիկ Արփինե Զարա Ինգա Կարինե Լաուրա Մարինե Նաիրա Օֆելյա"
+).split()}
+SURNAME_ENDINGS = ("յան", "յանց", "ունց", "ենց", "յանի")
+
+STARTER_VERSION = 3  # bump when STARTER_RULES change: saved starter rules are refreshed on next start
+
+# Canonical internal-transfer phrases for the typo-tolerant (difflib ≥ 0.80) rule.
+INTERNAL_FUZZY = ("մուտք բանկ|մուտք բանկից|մուտք բանկային հաշվին|մուտք դրամարկղ|հաշվի համալրում|ինկասացիա|"
+                  "փոխանցում հաշիվների միջեվ|փոխանցում իմ հաշիվների միջեվ|կանխիկացում")
+FUZZY_THRESHOLD = 0.80
+
 
 STARTER_RULES: list[dict] = [
     # ---- strongest signals first -------------------------------------------------
@@ -48,12 +65,15 @@ STARTER_RULES: list[dict] = [
     _r("s-cogs-whcash", "keyword", "մուտք պահեստի դրամարկղ|պահեստի դրամարկղ բանջարեղեն", "cogs", 95),
     _r("s-int-bank", "keyword", "հաշվի համալրում|փոխանցում իմ հաշիվների միջեվ|իմ հաշիվների միջեվ|սեփական հաշիվների միջեվ",
        "internal", 100, source="bank", note="Դրամարկղ → Բանկ / բանկ ↔ բանկ"),
-    _r("s-int-cash", "keyword", "մուտք դրամարկղ|մուտք բանկային հաշվին|մուտք բանկային հաշիվ|բանկից դրամարկղ|կանխիկացում",
+    _r("s-int-cash", "keyword", "մուտք դրամարկղ|մուտք բանկային հաշվին|մուտք բանկային հաշիվ|մուտք բանկ|"
+       "բանկից դրամարկղ|կանխիկացում|ինկասացիա",
        "internal", 100, source="cash", note="Բանկ ↔ Դրամարկղ"),
     _r("s-tax-refund", "keyword", "վերադարձ հարկատուի հաշվին|հարկի վերադարձ|հարկերի վերադարձ", "tax_refund", 110,
        direction="in", note="Հարկերի վերադարձ (դրական մուտք Հարկեր բաժնում)"),
-    _r("s-loan-return-in", "keyword", "փոխառության վերադարձ|փոխառության մարում", "loan_return_in", 119, direction="in"),
-    _r("s-borrow", "keyword", "փոխառությ", "borrowings", 120, note="Փոխառություն / տրամադրում / վերադարձ"),
+    _r("s-int-fuzzy", "fuzzy", INTERNAL_FUZZY, "internal", 102,
+       note="Տառասխալներով տարբերակներ (օր.՝ «մուտք դրակարկ»), համընկնում ≥ 80%"),
+    _r("s-borrow", "keyword", "փոխառ|տված փոխառ|վերադարձրած փոխառ", "borrowings", 120, "word",
+       note="Փոխառություն / փոխառու / տրամադրում / վերադարձ · մուտք և ելք · բանկ և դրամարկղ"),
     _r("s-borrow-nani", "keyword", "նանի|nani", "borrowings", 121, "word", source="cash", brand=C.BRAND_CHINA,
        note="Չայնաթաունի դրամարկղից՝ Նանիին"),
     _r("s-borrow-china", "keyword", "չայնա|չայնաթաուն|china|chinatown", "borrowings", 121, "word", source="cash",
@@ -79,7 +99,7 @@ STARTER_RULES: list[dict] = [
     _r("s-staff-meals", "keyword", "անձնակազմի սնունդ|ստաֆի սնունդ|սթաֆի սնունդ|սթաֆ սուրճ|սթաֆի սուրճ|ստաֆի սուրճ|"
        "սուրճ անձնակազմի|անձնակազմի սուրճ", "staff_meals", 210),
     _r("s-transport", "keyword", "տաքսի", "transport", 220, "word", note="տաքսի պահեստից / տաքսի ծախս"),
-    _r("s-salary-kw", "keyword", "աշխատավարձ|վերջնահաշվարկ|արձակուրդային|քաղ իրավական|քաղ. իրավական|"
+    _r("s-salary-kw", "keyword", "աշխատավարձ|ավանս|վերջնահաշվարկ|արձակուրդային|քաղ իրավական|քաղ. իրավական|քաղիրավական|"
        "քաղաքացիաիրավական|վարձատրություն|աշխատանքի վարձատր", "salary", 230),
     _r("s-salary-v", "vendor", "Ավետիսյան Խորեն", "salary", 230, note="Քաղ. իրավական ծառայություն"),
     _r("s-rent", "keyword", "վարձակալ|վարձավճար|վարձ", "rent", 235, "word"),
@@ -94,10 +114,13 @@ STARTER_RULES: list[dict] = [
     _r("s-supplies-v", "vendor", "Արտ Գլոբալ|Սերժիկ Զազարյան|Սոֆադ", "supplies", 255),
     _r("s-cogs-goods", "keyword", "ապրանքների դիմաց|ապրանքի դիմաց", "cogs", 260),
     _r("s-supplies-kw", "keyword", "սիֆ|տնտեսական|ծրար|լաթ|սպունգ|ձեռնոց|անձեռոցիկ|զուգարանի թուղթ|լվացող|մաքրող|քլոր|"
+       "ժավել|փայլաթիթեղ|սննդային թաղանթ|թաղանթ|"
        "օճառ|սապոն|աղբի տոպրակ", "supplies", 270, "word"),
     _r("s-supplies-exact", "keyword", "ավել|ավելներ|ավելը", "supplies", 271, "exact"),
     _r("s-cogs-food", "keyword", FOOD_PREFIX, "cogs", 280, "word", direction="out", note="Սննդամթերք"),
     _r("s-cogs-units", "keyword", FOOD_EXACT, "cogs", 281, "exact", direction="out", note="Չափման միավորներ և կարճ անուններ"),
+    _r("s-supplies-weak", "keyword", "տոպրակ|բաժակ|տուփ", "supplies", 285, "word", direction="out",
+       note="Միայն եթե սննդամթերք չկա նույն տողում"),
     _r("s-tax-generic", "keyword", "հարկ|տուրք|պետտուրք", "taxes", 290, "word"),
     _r("s-pos-kw", "keyword", "pos|պոս|քարտային|pos-տերմինալ|terminal", "sales", 300, "word", "in", "bank"),
     _r("s-tips", "keyword", "թեյավճար", "tips", 305, direction="in"),
@@ -122,6 +145,8 @@ class CompiledRule:
         kind, mode = self.rule["kind"], self.rule["match"]
         if kind == "gt":
             return gt in self.alts
+        if kind == "fuzzy":
+            return fuzzy_hit(self.alts, text, toks)
         if kind == "vendor":
             target = vkey or ""
             if not target:  # cash rows often have no partner: look in the description instead
@@ -141,6 +166,20 @@ class CompiledRule:
                     return True
             return False
         return any(a in text for a in self.alts)
+
+
+def fuzzy_hit(alts: list[str], text: str, toks: list[str], threshold: float = FUZZY_THRESHOLD) -> bool:
+    """Typo-tolerant phrase match: any run of words with the phrase's word count whose
+    difflib ratio against the phrase is ≥ threshold («մուտք դրակարկ» ≈ «մուտք դրամարկղ»)."""
+    words = [t for t in toks if not t.isdigit()]
+    for a in alts:
+        if a in text:
+            return True
+        n = len(a.split())
+        for i in range(0, max(len(words) - n + 1, 0)):
+            if SequenceMatcher(None, a, " ".join(words[i:i + n])).ratio() >= threshold:
+                return True
+    return False
 
 
 def compile_rules(rules: list[dict]) -> list[CompiledRule]:
@@ -194,7 +233,7 @@ def classify(txns: pd.DataFrame, rules: list[dict], overrides: dict) -> pd.DataF
             r = hit.rule
             groups.append(C.resolve_group(r["group"])); rule_ids.append(r["id"])
             layers.append("user" if r.get("origin") == "user" else "starter")
-            kind_txt = {"vendor": "Մատակարար", "keyword": "Բանալի բառ", "gt": "ԳՏ"}[r["kind"]]
+            kind_txt = {"vendor": "Մատակարար", "keyword": "Բանալի բառ", "gt": "ԳՏ", "fuzzy": "Մոտավոր"}.get(r["kind"], r["kind"])
             reasons.append(f"{kind_txt}՝ «{r['pattern'][:60]}»")
             conf.append(1.0 if r.get("origin") == "user" else (0.95 if r["kind"] != "keyword" else 0.85))
         else:
@@ -208,8 +247,13 @@ def _name_tokens(text: str) -> list[str]:
     return [t for t in tokens(text) if not t.isdigit() and len(t) >= 3 and t not in SALARY_STOP]
 
 
+def looks_like_person(words: list[str], known: set[str]) -> bool:
+    """1–3 words, each a learned employee name, a common Armenian first name or a surname (-յան/-ունց/-ենց)."""
+    return 1 <= len(words) <= 3 and all(w in known or w in FIRST_NAMES or w.endswith(SURNAME_ENDINGS) for w in words)
+
+
 def _learn_employee_names(df: pd.DataFrame) -> None:
-    """Second pass: rows that carry only a known employee's name → salary."""
+    """Second pass: cash rows that carry only a person's name (no other purpose) → salary."""
     sal = df[df["group"] == "salary"]
     known: set[str] = set()
     for rec in sal.itertuples(index=False):
@@ -217,12 +261,10 @@ def _learn_employee_names(df: pd.DataFrame) -> None:
             known.update(_name_tokens(rec.purpose))
         if rec.vendor:
             known.update(_name_tokens(rec.vendor))
-    if not known:
-        return
-    mask = (df["group"] == C.UNCLASSIFIED) & (df["amount"] < 0)
+    mask = (df["group"] == C.UNCLASSIFIED) & (df["amount"] < 0) & (df["source"] == "cash")
     for idx in df.index[mask]:
         words = _name_tokens(df.at[idx, "purpose"]) or _name_tokens(df.at[idx, "vendor"])
-        if 1 <= len(words) <= 3 and all(w in known for w in words):
+        if looks_like_person(words, known):
             df.at[idx, "group"] = "salary"
             df.at[idx, "layer"] = "name"
             df.at[idx, "reason"] = f"Ճանաչված աշխատակից՝ «{' '.join(words)}»"
