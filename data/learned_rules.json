@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:48:23",
+ "updated_at": "2026-12-15 14:48:34",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2353,6 +2353,22 @@
    "note": "Սովորել է ստուգման էջից · սպիրրտ",
    "created_at": "2026-12-15 14:48:23",
    "updated_at": "2026-12-15 14:48:23"
+  },
+  {
+   "id": "u-abf62240a0",
+   "kind": "keyword",
+   "pattern": "գազի բալոն",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · գազի բալոն",
+   "created_at": "2026-12-15 14:48:34",
+   "updated_at": "2026-12-15 14:48:34"
   }
  ],
  "overrides": {
@@ -3357,6 +3373,12 @@
    "at": "2026-12-15 14:48:23",
    "vendor": "",
    "purpose": "սպիրրտ"
+  },
+  "26f5c64142159cdc": {
+   "group": "supplies",
+   "at": "2026-12-15 14:48:34",
+   "vendor": "",
+   "purpose": "գազի բալոն"
   }
  },
  "approvals": [
