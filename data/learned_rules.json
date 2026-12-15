@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:28:50",
+ "updated_at": "2026-12-15 11:28:57",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2152,6 +2152,44 @@
  "approvals": [
   {
    "at": "2026-12-15 11:28:50",
+   "brand": "chinatown",
+   "periods": [
+    "2026-08"
+   ],
+   "rows": 3511,
+   "unclassified": 0,
+   "totals": {
+    "opening": 1281481.25,
+    "closing": 1502377.25,
+    "sales": 11315680.0,
+    "cogs": -4534336.9,
+    "electricity": -633000.0,
+    "supplies": -1133950.0,
+    "telecom": -43644.4,
+    "laundry": -90000.0,
+    "staff_meals": -65294.0,
+    "transport": -164650.0,
+    "repairs": -1061000.0,
+    "licenses": -12000.0,
+    "service": -98600.0,
+    "salary": -6666041.0,
+    "staff_taxi": -49000.0,
+    "medical": -100800.0,
+    "marketing": 17000.0,
+    "representation": -40000.0,
+    "bank_fees": -228509.3,
+    "taxes": -413000.0,
+    "tax_refund": 169000.0,
+    "capex": -4685250.0,
+    "loan_principal": -1772480.8,
+    "loan_interest": -1237097.6,
+    "borrowings": 4535800.0,
+    "internal": 7212070.0
+   },
+   "note": ""
+  },
+  {
+   "at": "2026-12-15 11:28:57",
    "brand": "chinatown",
    "periods": [
     "2026-08"
