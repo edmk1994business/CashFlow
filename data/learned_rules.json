@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:18:44",
+ "updated_at": "2026-12-15 11:18:55",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1025,6 +1025,22 @@
    "note": "Սովորել է ստուգման էջից · Ապրեսյան Նունուֆար",
    "created_at": "2026-12-15 11:18:44",
    "updated_at": "2026-12-15 11:18:44"
+  },
+  {
+   "id": "u-eb4f2791e1",
+   "kind": "keyword",
+   "pattern": "մաքրություւն cleaning sevice",
+   "group": "laundry",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · մաքրություւն/cleaning sevice",
+   "created_at": "2026-12-15 11:18:55",
+   "updated_at": "2026-12-15 11:18:55"
   }
  ],
  "overrides": {
@@ -1177,6 +1193,12 @@
    "at": "2026-12-15 11:18:44",
    "vendor": "",
    "purpose": "Ապրեսյան Նունուֆար"
+  },
+  "addca40e0d76b150": {
+   "group": "laundry",
+   "at": "2026-12-15 11:18:55",
+   "vendor": "",
+   "purpose": "մաքրություւն/cleaning sevice"
   }
  },
  "approvals": [],
