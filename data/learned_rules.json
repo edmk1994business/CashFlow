@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:22:31",
+ "updated_at": "2026-12-15 11:22:40",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1393,6 +1393,22 @@
    "note": "Սովորել է ստուգման էջից · հատակի կլեյ",
    "created_at": "2026-12-15 11:22:31",
    "updated_at": "2026-12-15 11:22:31"
+  },
+  {
+   "id": "u-e74ac2ece5",
+   "kind": "keyword",
+   "pattern": "համատիրության գումար",
+   "group": "licenses",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · համատիրության գումար",
+   "created_at": "2026-12-15 11:22:40",
+   "updated_at": "2026-12-15 11:22:40"
   }
  ],
  "overrides": {
@@ -1683,6 +1699,12 @@
    "at": "2026-12-15 11:22:31",
    "vendor": "",
    "purpose": "հատակի կլեյ"
+  },
+  "224e05b69a8f40ac": {
+   "group": "licenses",
+   "at": "2026-12-15 11:22:40",
+   "vendor": "",
+   "purpose": "համատիրության գումար"
   }
  },
  "approvals": [],
