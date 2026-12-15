@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:44:12",
+ "updated_at": "2026-12-15 14:44:29",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2049,6 +2049,22 @@
    "note": "Սովորել է ստուգման էջից · հին սանգրկույքների փոխարինում 5 անձ",
    "created_at": "2026-12-15 14:44:12",
    "updated_at": "2026-12-15 14:44:12"
+  },
+  {
+   "id": "u-807c558a37",
+   "kind": "keyword",
+   "pattern": "ծորակ հա",
+   "group": "small_kitchen",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · ծորակ 2հա",
+   "created_at": "2026-12-15 14:44:29",
+   "updated_at": "2026-12-15 14:44:29"
   }
  ],
  "overrides": {
@@ -2939,6 +2955,12 @@
    "at": "2026-12-15 14:44:12",
    "vendor": "",
    "purpose": "հին սանգրկույքների փոխարինում 5 անձ"
+  },
+  "71a45c7458353e85": {
+   "group": "small_kitchen",
+   "at": "2026-12-15 14:44:29",
+   "vendor": "",
+   "purpose": "ծորակ 2հա"
   }
  },
  "approvals": [
