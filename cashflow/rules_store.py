@@ -1,10 +1,16 @@
 """Persistent, self-learning rulebook.
 
 Storage layers (all kept in step on every save):
-  1. rules_store.json   – source of truth, human readable, easy to back up.
-  2. rules.db (SQLite)  – the same rules + row overrides + approvals + a change log (audit trail).
-  3. Dropbox (optional) – the JSON is pushed to / pulled from Dropbox so rules survive
-                          Streamlit Cloud restarts (its local disk is wiped on every reboot/redeploy).
+  1. data/learned_rules.json – local copy, human readable.
+  2. rules.db (SQLite)       – the same rules + row overrides + approvals + a change log (audit trail).
+  3. GitHub (primary durable backend) – the JSON is committed to the repo through the Contents API
+     (GITHUB_TOKEN + GITHUB_REPO) after every change and fetched at start-up, so nothing is lost when
+     Streamlit Cloud wipes its disk on a reboot / sleep / redeploy.
+  4. Dropbox (secondary durable backend, optional) – same JSON pushed to / pulled from Dropbox.
+At start-up the newest copy among local, GitHub and Dropbox wins (by updated_at).
+
+A rule has no bank/cash split unless you set one: every vendor and keyword rule applies to both
+bank statements and the cash book («Դրամարկղ»).
 
 Rule fields
   id, kind ("vendor" | "keyword" | "gt"), pattern ("a|b|c" = alternatives), group,
@@ -14,6 +20,7 @@ Rule fields
 """
 from __future__ import annotations
 
+import base64
 import io
 import json
 import sqlite3
@@ -29,7 +36,7 @@ from .textnorm import norm
 
 RULE_FIELDS = ["id", "kind", "pattern", "group", "match", "brand", "direction", "source", "priority", "origin",
                "active", "note", "created_at", "updated_at"]
-KINDS = ["vendor", "keyword", "gt"]
+KINDS = ["vendor", "keyword", "gt", "fuzzy"]
 MATCHES = ["contains", "word", "exact"]
 SCOPES_BRAND = ["any", C.BRAND_CHINA, C.BRAND_NANI]
 SCOPES_DIR = ["any", "in", "out"]
@@ -69,6 +76,8 @@ def clean_rule(r: dict) -> dict:
 # Optional Dropbox sync
 # ---------------------------------------------------------------------------
 class DropboxSync:
+    name = "Dropbox"
+
     """Pushes/pulls rules_store.json with the Dropbox HTTP API (no SDK needed).
 
     Configure in secrets either a long-lived refresh token (recommended):
@@ -88,6 +97,10 @@ class DropboxSync:
     @property
     def enabled(self) -> bool:
         return bool(self.access or (self.refresh and self.app_key and self.app_secret))
+
+    @property
+    def where(self) -> str:
+        return self.path
 
     def _token(self) -> str:
         if self.refresh and self.app_key and self.app_secret:
@@ -129,14 +142,114 @@ class DropboxSync:
             return False
 
 
+class GitHubSync:
+    """Commits the rulebook JSON to a GitHub repo with the Contents API (no git needed).
+
+    Secrets: GITHUB_TOKEN (fine-grained token with Contents: Read and write on the repo),
+             GITHUB_REPO ("owner/name"), optional GITHUB_BRANCH and GITHUB_RULES_PATH.
+    The branch is created from the default branch on first save if it does not exist.
+    """
+
+    API = "https://api.github.com"
+    name = "GitHub"
+
+    def __init__(self, secrets: dict | None = None):
+        s = secrets or {}
+        self.token = s.get("GITHUB_TOKEN", "")
+        self.repo = s.get("GITHUB_REPO", "").strip().strip("/")
+        self.branch = s.get("GITHUB_BRANCH", "") or C.GITHUB_RULES_BRANCH
+        self.path = s.get("GITHUB_RULES_PATH", "") or C.GITHUB_RULES_PATH
+        self.sha: str | None = None
+        self.last_error = ""
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.token and self.repo and "/" in self.repo)
+
+    @property
+    def where(self) -> str:
+        return f"{self.repo}@{self.branch}:{self.path}"
+
+    def _h(self) -> dict:
+        return {"Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "cashflow-app"}
+
+    def _get(self) -> tuple[dict | None, str | None]:
+        r = requests.get(f"{self.API}/repos/{self.repo}/contents/{self.path}", params={"ref": self.branch},
+                         headers=self._h(), timeout=20)
+        if r.status_code == 404:
+            return None, None
+        r.raise_for_status()
+        meta = r.json()
+        raw = meta.get("content")
+        if raw:
+            text = base64.b64decode(raw).decode("utf-8")
+        else:  # files > 1 MB come without inline content
+            dl = requests.get(meta["download_url"], headers=self._h(), timeout=30)
+            dl.raise_for_status()
+            text = dl.text
+        return json.loads(text), meta.get("sha")
+
+    def _ensure_branch(self) -> None:
+        r = requests.get(f"{self.API}/repos/{self.repo}/branches/{self.branch}", headers=self._h(), timeout=20)
+        if r.status_code != 404:
+            return
+        repo = requests.get(f"{self.API}/repos/{self.repo}", headers=self._h(), timeout=20)
+        repo.raise_for_status()
+        base = repo.json()["default_branch"]
+        ref = requests.get(f"{self.API}/repos/{self.repo}/git/ref/heads/{base}", headers=self._h(), timeout=20)
+        ref.raise_for_status()
+        requests.post(f"{self.API}/repos/{self.repo}/git/refs", headers=self._h(), timeout=20,
+                      json={"ref": f"refs/heads/{self.branch}", "sha": ref.json()["object"]["sha"]}).raise_for_status()
+
+    def pull(self) -> dict | None:
+        if not self.enabled:
+            return None
+        try:
+            payload, self.sha = self._get()
+            self.last_error = ""
+            return payload
+        except Exception as exc:
+            self.last_error = str(exc)[:200]
+            return None
+
+    def push(self, payload: dict) -> bool:
+        if not self.enabled:
+            return False
+        body = base64.b64encode(json.dumps(payload, ensure_ascii=False, indent=1).encode("utf-8")).decode()
+        for attempt in range(2):
+            try:
+                if self.sha is None:
+                    self._ensure_branch()
+                    _, self.sha = self._get()
+                data = {"message": f"cashflow rules: {payload.get('updated_at', '')}", "content": body,
+                        "branch": self.branch}
+                if self.sha:
+                    data["sha"] = self.sha
+                r = requests.put(f"{self.API}/repos/{self.repo}/contents/{self.path}", headers=self._h(),
+                                 json=data, timeout=30)
+                if r.status_code in (409, 422) and attempt == 0:  # stale sha: re-read and retry once
+                    self.sha = None
+                    continue
+                r.raise_for_status()
+                self.sha = r.json()["content"]["sha"]
+                self.last_error = ""
+                return True
+            except Exception as exc:
+                self.last_error = str(exc)[:200]
+                self.sha = None
+        return False
+
+
 # ---------------------------------------------------------------------------
 # Store
 # ---------------------------------------------------------------------------
 class RulesStore:
-    def __init__(self, json_path: Path = C.RULES_JSON, db_path: Path = C.RULES_DB, sync: DropboxSync | None = None):
+    def __init__(self, json_path: Path = C.RULES_JSON, db_path: Path = C.RULES_DB, sync=None, syncs: list | None = None):
         self.json_path = Path(json_path)
         self.db_path = Path(db_path)
-        self.sync = sync or DropboxSync()
+        self.syncs = [s for s in (syncs if syncs is not None else ([sync] if sync else [])) if s is not None]
+        self.sync_log: dict[str, str] = {}
         self.rules: list[dict] = []
         self.overrides: dict[str, dict] = {}
         self.approvals: list[dict] = []
@@ -144,7 +257,7 @@ class RulesStore:
         self.starter_version = 0
         self.updated_at = ""
         self.version = 0
-        self.last_sync = ""
+        self.loaded_from = "new"
         self.load()
 
     # ---------------- persistence ----------------
@@ -168,18 +281,34 @@ class RulesStore:
                 local = json.loads(self.json_path.read_text("utf-8"))
             except (OSError, ValueError):
                 local = None
+        legacy = self.json_path.with_name(C.LEGACY_RULES_JSON.name)
+        if local is None and legacy.exists():
+            try:
+                local = json.loads(legacy.read_text("utf-8"))
+            except (OSError, ValueError):
+                local = None
         if local is None and self.db_path.exists():
             local = self._load_db()
-        remote = self.sync.pull()
-        if remote:
-            self.last_sync = f"Dropbox ↓ {_now()}"
-        chosen = local
-        if remote and (not local or str(remote.get("updated_at", "")) >= str(local.get("updated_at", ""))):
-            chosen = remote
-        if chosen:
+        candidates = [("local", local)] if local else []
+        for s in self.syncs:
+            if s.enabled:
+                remote = s.pull()
+                self.sync_log[s.name] = (f"↓ {_now()}" if remote is not None else
+                                         (f"⚠️ {s.last_error}" if s.last_error else "դեռ ֆայլ չկա"))
+                if remote:
+                    candidates.append((s.name, remote))
+        if candidates:
+            name, chosen = max(candidates, key=lambda c: str(c[1].get("updated_at", "")))
             self._apply(chosen)
-            if chosen is remote:
+            self.loaded_from = name
+            if name != "local":
                 self._write_local()
+            # bring backends that are behind (e.g. a fresh GitHub branch) up to date
+            for s in self.syncs:
+                if s.enabled and not any(n == s.name and str(p.get("updated_at", "")) >= self.updated_at
+                                         for n, p in candidates):
+                    if self.updated_at and s.push(self._payload()):
+                        self.sync_log[s.name] = f"↑ {_now()}"
         self.version += 1
 
     def _write_local(self) -> None:
@@ -195,10 +324,25 @@ class RulesStore:
         self.updated_at = _now()
         self._write_local()
         self._write_db(action, detail)
-        if self.sync.enabled:
-            if self.sync.push(self._payload()):
-                self.last_sync = f"Dropbox ↑ {_now()}"
+        payload = self._payload()
+        for s in self.syncs:
+            if s.enabled:
+                ok = s.push(payload)
+                self.sync_log[s.name] = f"↑ {_now()}" if ok else f"⚠️ {s.last_error}"
         self.version += 1
+
+    @property
+    def durable(self) -> bool:
+        """True when at least one cloud backend (GitHub / Dropbox) is configured."""
+        return any(s.enabled for s in self.syncs)
+
+    def sync_status(self) -> list[str]:
+        out = []
+        for s in self.syncs:
+            state = "միացված" if s.enabled else "անջատված"
+            out.append(f"{s.name}: {state}" + (f" · {s.where}" if s.enabled else "")
+                       + (f" · {self.sync_log[s.name]}" if s.name in self.sync_log else ""))
+        return out
 
     # ---------------- SQLite mirror ----------------
     def _conn(self) -> sqlite3.Connection:
@@ -363,6 +507,24 @@ class RulesStore:
             for ws in xw.sheets.values():
                 ws.set_column(0, 15, 22)
         return buf.getvalue()
+
+    def export_json(self) -> bytes:
+        return json.dumps(self._payload(), ensure_ascii=False, indent=1).encode("utf-8")
+
+    def import_json(self, content: bytes, mode: str = "merge") -> int:
+        p = json.loads(content.decode("utf-8"))
+        incoming = [clean_rule(r) for r in p.get("rules", []) if str(r.get("pattern", "")).strip()]
+        if mode == "replace":
+            self.rules = incoming
+            self.overrides = dict(p.get("overrides", {}))
+        else:
+            by_id = {r["id"]: r for r in self.rules}
+            by_id.update({r["id"]: r for r in incoming})
+            self.rules = list(by_id.values())
+            self.overrides.update(p.get("overrides", {}))
+        self.approvals = self.approvals or list(p.get("approvals", []))
+        self.save("import-json", f"{mode}: {len(incoming)} rules")
+        return len(incoming)
 
     def import_xlsx(self, content: bytes, mode: str = "merge") -> int:
         xl = pd.ExcelFile(io.BytesIO(content))
