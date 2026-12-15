@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:20:46",
+ "updated_at": "2026-12-15 11:20:54",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1217,6 +1217,22 @@
    "note": "Սովորել է ստուգման էջից · Աննա Եդիգարյան մաքրուհի",
    "created_at": "2026-12-15 11:20:46",
    "updated_at": "2026-12-15 11:20:46"
+  },
+  {
+   "id": "u-8881f76511",
+   "kind": "keyword",
+   "pattern": "ջրի արտահոսքի ստուգում",
+   "group": "repairs",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · ջրի արտահոսքի ստուգում",
+   "created_at": "2026-12-15 11:20:54",
+   "updated_at": "2026-12-15 11:20:54"
   }
  ],
  "overrides": {
@@ -1441,6 +1457,12 @@
    "at": "2026-12-15 11:20:46",
    "vendor": "",
    "purpose": "Աննա Եդիգարյան մաքրուհի"
+  },
+  "f267663dab3a20bc": {
+   "group": "repairs",
+   "at": "2026-12-15 11:20:54",
+   "vendor": "",
+   "purpose": "ջրի արտահոսքի ստուգում"
   }
  },
  "approvals": [],
