@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:20:19",
+ "updated_at": "2026-12-15 11:20:29",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1169,6 +1169,22 @@
    "note": "Սովորել է ստուգման էջից · բանվորի գումար",
    "created_at": "2026-12-15 11:20:19",
    "updated_at": "2026-12-15 11:20:19"
+  },
+  {
+   "id": "u-6ccb518125",
+   "kind": "keyword",
+   "pattern": "robot couupe սոլոմենկա",
+   "group": "capex",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · robot couupe/սոլոմենկա",
+   "created_at": "2026-12-15 11:20:29",
+   "updated_at": "2026-12-15 11:20:29"
   }
  ],
  "overrides": {
@@ -1375,6 +1391,12 @@
    "at": "2026-12-15 11:20:19",
    "vendor": "",
    "purpose": "բանվորի գումար"
+  },
+  "7e29411626b3331d": {
+   "group": "capex",
+   "at": "2026-12-15 11:20:29",
+   "vendor": "",
+   "purpose": "robot couupe/սոլոմենկա"
   }
  },
  "approvals": [],
