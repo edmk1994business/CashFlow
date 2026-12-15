@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:45:59",
+ "updated_at": "2026-12-15 14:46:11",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2177,6 +2177,22 @@
    "note": "Սովորել է ստուգման էջից · կաթսայի ստուգում/այց",
    "created_at": "2026-12-15 14:45:59",
    "updated_at": "2026-12-15 14:45:59"
+  },
+  {
+   "id": "u-9d358e2d50",
+   "kind": "keyword",
+   "pattern": "տնետասկան պարագաներ",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · տնետասկան պարագաներ",
+   "created_at": "2026-12-15 14:46:11",
+   "updated_at": "2026-12-15 14:46:11"
   }
  ],
  "overrides": {
@@ -3115,6 +3131,12 @@
    "at": "2026-12-15 14:45:59",
    "vendor": "",
    "purpose": "կաթսայի ստուգում/այց"
+  },
+  "97a205f15f33f7f4": {
+   "group": "supplies",
+   "at": "2026-12-15 14:46:11",
+   "vendor": "",
+   "purpose": "տնետասկան պարագաներ"
   }
  },
  "approvals": [
