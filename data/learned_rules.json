@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:16:53",
+ "updated_at": "2026-12-15 11:17:12",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -881,6 +881,22 @@
    "note": "Սովորել է ստուգման էջից · Բեգլարյան Ազատ",
    "created_at": "2026-12-15 11:16:53",
    "updated_at": "2026-12-15 11:16:53"
+  },
+  {
+   "id": "u-c1f40945c5",
+   "kind": "keyword",
+   "pattern": "մարիետա",
+   "group": "salary",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · Մարիետա",
+   "created_at": "2026-12-15 11:17:12",
+   "updated_at": "2026-12-15 11:17:12"
   }
  ],
  "overrides": {
@@ -949,6 +965,18 @@
    "at": "2026-12-15 11:16:53",
    "vendor": "",
    "purpose": "Բեգլարյան Ազատ"
+  },
+  "65139150348f71ad": {
+   "group": "salary",
+   "at": "2026-12-15 11:17:12",
+   "vendor": "",
+   "purpose": "Մարիետա"
+  },
+  "3dcda16cbb688d5e": {
+   "group": "salary",
+   "at": "2026-12-15 11:17:12",
+   "vendor": "",
+   "purpose": "Մարիետա"
   }
  },
  "approvals": [],
