@@ -9,7 +9,7 @@ from .report import Report, periods_label
 from .theme import card_grid, clickable, esc, fmt_amd, go_nav, heading, kpi_card
 
 OPEN_KEY, MORE_KEY = "cf_open", "cf_more"
-BLOCK_ACCENT = {"in": "#16A34A", "op": "var(--brand)", "fin": "#6366F1", "int": "#0EA5E9", "unc": "#F59E0B"}
+BLOCK_ACCENT = {"in": "#16A34A", "op": "var(--brand)", "fin": "#6366F1", "int": "#0EA5E9", "unc": "#F59E0B"}  # noqa: E501
 BLOCK_TOTAL_LABEL = C.BLOCK_TOTAL_LABEL
 
 
@@ -38,15 +38,16 @@ def _cls(v: float, pos: bool = True) -> str:
     return "zero" if abs(v) < 0.5 else ("neg" if v < 0 else ("pos" if pos else ""))
 
 
-def _amts(d) -> str:
-    """Total in bold, with the 🏦 Bank and 💵 Cash parts right under it (visible without expanding)."""
-    return (f'<div class="cf-fig"><div class="cf-tot {_cls(d["total"])}">{fmt_amd(d["total"], dash_zero=True)}</div>'
+def _amts(d, pct: str = "") -> str:
+    """Total in bold (+ optional «% of actual sales» pill), with 🏦 Bank and 💵 Cash right under it."""
+    pill = f'<span class="pct-s" title="% իրական վաճառքից">{esc(pct)}</span>' if pct else ""
+    return (f'<div class="cf-fig"><div class="cf-tot {_cls(d["total"])}">{pill}{fmt_amd(d["total"], dash_zero=True)}</div>'
             f'<div class="cf-split"><span class="{_cls(d["bank"], False)}">🏦 {fmt_amd(d["bank"], dash_zero=True)}</span>'
             f'<span class="{_cls(d["cash"], False)}">💵 {fmt_amd(d["cash"], dash_zero=True)}</span></div></div>')
 
 
-def _line(cls: str, name_html: str, d: dict, extra_style: str = "") -> str:
-    return f'<div class="{cls} cf-grid" style="{extra_style}"><div class="cf-name">{name_html}</div>{_amts(d)}</div>'
+def _line(cls: str, name_html: str, d: dict, extra_style: str = "", pct: str = "") -> str:
+    return f'<div class="{cls} cf-grid" style="{extra_style}"><div class="cf-name">{name_html}</div>{_amts(d, pct)}</div>'
 
 
 def _src_pill(rec, multi_bank: bool) -> str:
@@ -56,7 +57,7 @@ def _src_pill(rec, multi_bank: bool) -> str:
     return f'<span class="src bank">🏦 Բանկ{tag}</span>'
 
 
-def _detail_html(rows: pd.DataFrame, group: str, multi_bank: bool) -> str:
+def _detail_html(rows: pd.DataFrame, group: str, multi_bank: bool, tag_groups: bool = False) -> str:
     """Each transaction as a compact two-line card (no horizontal scrolling on phones).
     Line 1: payee / item + bold amount.  Line 2: 🏦/💵 badge · date · purpose."""
     parts = []
@@ -65,7 +66,8 @@ def _detail_html(rows: pd.DataFrame, group: str, multi_bank: bool) -> str:
         why = rec.purpose if rec.vendor else (rec.cls or "")
         when = rec.date.strftime("%d.%m.%Y") if pd.notna(rec.date) else "—"
         cls = "neg" if rec.amount < 0 else "pos"
-        refund = '<span class="tag-refund">Հարկերի վերադարձ</span>' if group == "taxes" and rec.amount > 0 else ""
+        refund = (f'<span class="tag-refund">{esc(C.GROUPS[rec.group]["label"])}</span>' if tag_groups
+                  else ('<span class="tag-refund">Հարկերի վերադարձ</span>' if group == "taxes" and rec.amount > 0 else ""))
         title = esc(f"{rec.sheet} · տող {rec.row} · {rec.reason or 'առանց կանոնի'}")
         why_html = f'<span class="why">{esc(why)}</span>' if why else ""
         parts.append(
@@ -107,9 +109,9 @@ def kpis(rep: Report) -> None:
     net = {k: rep.closing_calc[k] - rep.opening[k] for k in ("bank", "cash", "total")}
     with card_grid("kpi"):
         _card(kpi_card("Սկզբնական մնացորդ", rep.opening["total"], variant="hero", foot=_split_foot(rep.opening)))
-        _card(kpi_card("Վաճառքից մուտքեր", sales["total"], "#16A34A", foot=_split_foot(sales)))
+        _card(kpi_card("Վաճառքից մուտքեր", sales["total"], "#16A34A", foot=_split_foot(sales), pill="100%"))
         _card(kpi_card("Ընդամենը ծախսեր", expenses["total"], "#F59E0B", foot=_split_foot(expenses),
-                       pill="առանց CapEx"))
+                       pill=f"{pct_of_sales(expenses['total'], sales['total'])} վաճառքից"))
         _card(kpi_card("CapEx (Կապիտալ ծախսեր)", capex["total"], "#6366F1", foot=_split_foot(capex)))
         _card(kpi_card("Վերջնական մնացորդ", rep.closing_stated["total"], "#0EA5E9", variant="close",
                        foot=_split_foot(rep.closing_stated), pill_html=badge))
@@ -128,13 +130,56 @@ def kpis(rep: Report) -> None:
 # ---------------------------------------------------------------------------
 # Statement with accordions
 # ---------------------------------------------------------------------------
+def _sum(rep: Report, groups: list[str]) -> dict:
+    t = rep.txns[rep.txns["group"].isin(groups)] if not rep.txns.empty else rep.txns
+    bank = float(t.loc[t["source"] == "bank", "amount"].sum()) if len(t) else 0.0
+    cash = float(t.loc[t["source"] == "cash", "amount"].sum()) if len(t) else 0.0
+    return {"bank": bank, "cash": cash, "total": bank + cash, "n": len(t)}
+
+
+def pct_of_sales(value: float, sales: float) -> str:
+    """Outflow ÷ actual sales inflows (internal transfers and borrowings are never in either)."""
+    if sales <= 0.5:
+        return "—"
+    return f"{abs(value) / sales * 100:.1f}%"
+
+
+def _row_specs(rep: Report) -> dict[str, list[dict]]:
+    """Rows per block. A row may cover several groups (e.g. «2. Այլ մուտքեր»)."""
+    present = set(rep.groups.index)
+
+    def one(g: str) -> dict:
+        m = C.GROUPS[g]
+        return {"key": g, "label": m["label"], "icon": m["icon"], "alias": m["alias"], "code": m["pl"], "groups": [g]}
+
+    specs = {"in": [
+        {"key": "in_sales", "label": "1. Վաճառքից մուտքեր", "icon": "💳", "code": "",
+         "alias": "Actual Sales Inflows — 100% բազա · POS · Ու սնունդ/Yandex · Glovo · Buy.am · կանխիկ վաճառք",
+         "groups": C.SALES_GROUPS},
+        {"key": "in_other", "label": "2. Այլ մուտքեր", "icon": "➕", "code": "",
+         "alias": "Other non-sales inflows · հարկերի վերադարձ · այլ մուտքեր", "groups": C.OTHER_INFLOW_GROUPS},
+    ]}
+    if not any(g in present for g in C.OTHER_INFLOW_GROUPS):
+        specs["in"] = specs["in"][:1]
+    # operating expenses: biggest outflow first
+    op = [g for g in C.GROUPS if g in present and C.GROUPS[g]["block"] == "op"]
+    op.sort(key=lambda g: float(rep.groups.loc[g, "total"]))
+    specs["op"] = [one(g) for g in op]
+    for block in ("fin", "int", "unc"):
+        keys = [g for g in C.GROUPS if g in present and C.GROUPS[g]["block"] == block]
+        specs[block] = [one(g) for g in keys]
+    return specs
+
+
 def statement(rep: Report) -> None:
     open_set, more_set = _state(OPEN_KEY), _state(MORE_KEY)
     multi_bank = rep.accounts[rep.accounts["source"] == "bank"]["account"].nunique() > 1 if not rep.accounts.empty else False
-    present = [g for g in C.GROUPS if g in rep.groups.index]
+    specs = _row_specs(rep)
+    all_keys = [r["key"] for rows in specs.values() for r in rows]
+    sales = _sum(rep, C.SALES_GROUPS)["total"]
 
     with st.container(horizontal=True, key="cf_tools"):
-        st.button("⊕ Բացել բոլորը", key="cf_open_all", on_click=set_open, args=(present,))
+        st.button("⊕ Բացել բոլորը", key="cf_open_all", on_click=set_open, args=(all_keys,))
         st.button("⊖ Փակել բոլորը", key="cf_close_all", on_click=set_open, args=([],))
 
     with st.container(key="cftable"):
@@ -143,25 +188,19 @@ def statement(rep: Report) -> None:
         st.markdown(_line("cf-bal", "🏁 Սկզբնական մնացորդ", rep.opening), unsafe_allow_html=True)
 
         for block, title, sub in C.BLOCKS:
-            keys = [g for g in present if C.GROUPS[g]["block"] == block]
-            if not keys:
+            rows = specs.get(block, [])
+            if not rows:
                 continue
             accent = BLOCK_ACCENT[block]
-            st.markdown(f'<div class="cf-block"><span class="t">{esc(title)}</span><span class="s">{esc(sub)}</span></div>',
+            st.markdown(f'<div class="cf-block blk-{block}"><span class="t">{esc(title)}</span>'
+                        f'<span class="s">{esc(sub)}</span></div>', unsafe_allow_html=True)
+            for spec in rows:
+                d = _sum(rep, spec["groups"])
+                pct = pct_of_sales(d["total"], sales) if block == "op" else ("100%" if spec["key"] == "in_sales" else "")
+                _group_row(rep, spec, d, accent, pct, spec["key"] in open_set, more_set, multi_bank)
+            sub_pct = pct_of_sales(rep.blocks[block]["total"], sales) if block == "op" else ""
+            st.markdown(_line("cf-sub", esc(BLOCK_TOTAL_LABEL[block]), rep.blocks[block], pct=sub_pct),
                         unsafe_allow_html=True)
-            for g in keys:
-                meta, row = C.GROUPS[g], rep.groups.loc[g]
-                is_open = g in open_set
-                code = f'<span class="code">{esc(meta["pl"])}</span>' if meta["pl"] else ""
-                alias = f'<span class="al">· {esc(meta["alias"])}</span>' if meta["alias"] else ""
-                name = (f'<span class="chev">▶</span>{code}<span class="nm">{meta["icon"]} {esc(meta["label"])}'
-                        f'<span class="cnt">{int(row["n"])}</span>{alias}</span>')
-                html_row = (f'<div class="cf-row cf-grid{" open" if is_open else ""}" style="--accent:{accent}">'
-                            f'<div class="cf-name">{name}</div>{_amts(row)}</div>')
-                clickable(f"grp_{g}", html_row, toggle, (OPEN_KEY, g))
-                if is_open:
-                    _group_detail(rep, g, more_set, multi_bank)
-            st.markdown(_line("cf-sub", esc(BLOCK_TOTAL_LABEL[block]), rep.blocks[block]), unsafe_allow_html=True)
             if block == "op":
                 op = {k: rep.blocks["in"][k] + rep.blocks["op"][k] for k in ("bank", "cash", "total")}
                 st.markdown(_line("cf-total", "Գործառնական զուտ դրամական հոսք", op), unsafe_allow_html=True)
@@ -171,6 +210,7 @@ def statement(rep: Report) -> None:
         st.markdown(_line("cf-bal", "Վերջնական մնացորդ (հաշվարկված)", rep.closing_calc), unsafe_allow_html=True)
         st.markdown(_line("cf-bal", "🏁 Վերջնական մնացորդ (քաղվածքներից)", rep.closing_stated), unsafe_allow_html=True)
         diff = rep.diff
+
         def chip(k: str, icon: str = "") -> str:
             ok = abs(diff[k]) < 1
             return (f'<span class="cf-check {"ok" if ok else "bad"}">{icon}'
@@ -179,21 +219,42 @@ def statement(rep: Report) -> None:
                     f'<div class="cf-fig"><div class="cf-tot">{chip("total")}</div>'
                     f'<div class="cf-split">{chip("bank", "🏦 ")}{chip("cash", "💵 ")}</div></div></div>',
                     unsafe_allow_html=True)
+    if sales > 0.5:
+        st.caption("% = խմբի ելք ÷ վաճառքից մուտքեր (POS + առաքման հարթակներ + կանխիկ վաճառք)։ Ներքին տեղաշարժերը և "
+                   "փոխառությունները չեն մտնում ո՛չ վաճառքի, ո՛չ ծախսերի մեջ։")
 
 
-def _group_detail(rep: Report, g: str, more_set: set, multi_bank: bool) -> None:
-    rows = rep.txns[rep.txns["group"] == g].copy()
+def _group_row(rep: Report, spec: dict, d: dict, accent: str, pct: str, is_open: bool, more_set: set,
+               multi_bank: bool) -> None:
+    key = spec["key"]
+    code = f'<span class="code">{esc(spec["code"])}</span>' if spec["code"] else ""
+    alias = f'<span class="al">· {esc(spec["alias"])}</span>' if spec["alias"] else ""
+    name = (f'<span class="chev">▶</span>{code}<span class="nm">{spec["icon"]} {esc(spec["label"])}'
+            f'<span class="cnt">{int(d["n"])}</span>{alias}</span>')
+    html_row = (f'<div class="cf-row cf-grid{" open" if is_open else ""}" style="--accent:{accent}">'
+                f'<div class="cf-name">{name}</div>{_amts(d, pct)}</div>')
+    clickable(f"grp_{key}", html_row, toggle, (OPEN_KEY, key))
+    if is_open:
+        _group_detail(rep, key, spec["groups"], more_set, multi_bank)
+
+
+def _group_detail(rep: Report, key: str, groups: list[str], more_set: set, multi_bank: bool) -> None:
+    rows = rep.txns[rep.txns["group"].isin(groups)].copy()
     rows["_abs"] = rows["amount"].abs()
     rows = rows.sort_values("_abs", ascending=False)
     n = len(rows)
-    show_all = g in more_set
+    show_all = key in more_set
     visible = rows if (n <= C.ROWS_PREVIEW or show_all) else rows.head(C.ROWS_PREVIEW)
-    with st.container(key=f"cfdet_{g}"):
-        st.markdown(_detail_html(visible, g, multi_bank), unsafe_allow_html=True)
+    with st.container(key=f"cfdet_{key}"):
+        if n == 0:
+            st.markdown('<div class="cf-tx"><span class="why">Այս ժամանակաշրջանում գործարքներ չկան</span></div>',
+                        unsafe_allow_html=True)
+            return
+        st.markdown(_detail_html(visible, groups[0], multi_bank, tag_groups=len(groups) > 1), unsafe_allow_html=True)
         if n > C.ROWS_PREVIEW:
             label = (f"▲ Սեղմել մինչև {C.ROWS_PREVIEW} տող (Collapse)" if show_all
                      else f"▼ Ցույց տալ բոլոր {n} տողերը (Show all {n} rows)")
-            st.button(label, key=f"more_{g}", on_click=toggle, args=(MORE_KEY, g))
+            st.button(label, key=f"more_{key}", on_click=toggle, args=(MORE_KEY, key))
 
 
 # ---------------------------------------------------------------------------
