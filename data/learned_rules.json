@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:27:49",
+ "updated_at": "2026-12-15 11:27:58",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1601,6 +1601,22 @@
    "note": "Սովորել է ստուգման էջից · ավոկադո",
    "created_at": "2026-12-15 11:27:49",
    "updated_at": "2026-12-15 11:27:49"
+  },
+  {
+   "id": "u-28da0e7800",
+   "kind": "keyword",
+   "pattern": "էլեմենտ",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · Էլեմենտ",
+   "created_at": "2026-12-15 11:27:58",
+   "updated_at": "2026-12-15 11:27:58"
   }
  ],
  "overrides": {
@@ -1993,6 +2009,12 @@
    "at": "2026-12-15 11:27:49",
    "vendor": "",
    "purpose": "ավոկադո"
+  },
+  "f21262d15c21dae7": {
+   "group": "supplies",
+   "at": "2026-12-15 11:27:58",
+   "vendor": "",
+   "purpose": "Էլեմենտ"
   }
  },
  "approvals": [],
