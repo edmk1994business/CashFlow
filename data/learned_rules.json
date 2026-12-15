@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:48:55",
+ "updated_at": "2026-12-15 14:49:07",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2401,6 +2401,22 @@
    "note": "Սովորել է ստուգման էջից · ծորակի խողովակ",
    "created_at": "2026-12-15 14:48:55",
    "updated_at": "2026-12-15 14:48:55"
+  },
+  {
+   "id": "u-eef4a935a8",
+   "kind": "keyword",
+   "pattern": "առաքման գումար երեվան սիթի",
+   "group": "transport",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · առաքման գումար/Երևան սիթի",
+   "created_at": "2026-12-15 14:49:07",
+   "updated_at": "2026-12-15 14:49:07"
   }
  ],
  "overrides": {
@@ -3423,6 +3439,12 @@
    "at": "2026-12-15 14:48:55",
    "vendor": "",
    "purpose": "ծորակի խողովակ"
+  },
+  "6fa259d068752776": {
+   "group": "transport",
+   "at": "2026-12-15 14:49:07",
+   "vendor": "",
+   "purpose": "առաքման գումար/Երևան սիթի"
   }
  },
  "approvals": [
