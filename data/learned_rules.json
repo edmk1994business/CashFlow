@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:46:52",
+ "updated_at": "2026-12-15 14:47:03",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2241,6 +2241,22 @@
    "note": "Սովորել է ստուգման էջից · Աննա սրահի մաքրություն 2-րդ հերթափոխ",
    "created_at": "2026-12-15 14:46:52",
    "updated_at": "2026-12-15 14:46:52"
+  },
+  {
+   "id": "u-1a0a9a1282",
+   "kind": "keyword",
+   "pattern": "շին նյութ",
+   "group": "capex",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · շին նյութ",
+   "created_at": "2026-12-15 14:47:03",
+   "updated_at": "2026-12-15 14:47:03"
   }
  ],
  "overrides": {
@@ -3203,6 +3219,12 @@
    "at": "2026-12-15 14:46:52",
    "vendor": "",
    "purpose": "Աննա սրահի մաքրություն 2-րդ հերթափոխ"
+  },
+  "fbd0869d0dababf4": {
+   "group": "capex",
+   "at": "2026-12-15 14:47:03",
+   "vendor": "",
+   "purpose": "շին նյութ"
   }
  },
  "approvals": [
