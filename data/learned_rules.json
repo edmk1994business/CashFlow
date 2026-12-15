@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:36:40",
+ "updated_at": "2026-12-15 14:37:51",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1809,6 +1809,22 @@
    "note": "Սովորել է ստուգման էջից · Ազատ Բեգլարրյան աշխատվարձ",
    "created_at": "2026-12-15 14:36:40",
    "updated_at": "2026-12-15 14:36:40"
+  },
+  {
+   "id": "u-1b22a25054",
+   "kind": "keyword",
+   "pattern": "մուտք ակբայի հաշվեհամարին",
+   "group": "internal",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · մուտք Ակբայի հաշվեհամարին",
+   "created_at": "2026-12-15 14:37:51",
+   "updated_at": "2026-12-15 14:37:51"
   }
  ],
  "overrides": {
@@ -2435,6 +2451,12 @@
    "at": "2026-12-15 14:36:40",
    "vendor": "",
    "purpose": "Ազատ Բեգլարրյան աշխատվարձ"
+  },
+  "8bab3ac8272468fd": {
+   "group": "internal",
+   "at": "2026-12-15 14:37:51",
+   "vendor": "",
+   "purpose": "մուտք Ակբայի հաշվեհամարին"
   }
  },
  "approvals": [
