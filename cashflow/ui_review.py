@@ -23,7 +23,7 @@ KEY_OF = {v: k for k, v in LABEL_OF.items()}
 SRC_LBL = {"any": "Բոլորը", "bank": "🏦 Բանկ", "cash": "💵 Դրամարկղ"}
 DIR_LBL = {"any": "Երկուսն էլ", "in": "Մուտք", "out": "Ելք"}
 BRAND_LBL = {"any": "Բոլոր բրենդները", C.BRAND_CHINA: "Չայնաթաուն", C.BRAND_NANI: "Նանի"}
-KIND_LBL = {"vendor": "Մատակարար", "keyword": "Բանալի բառ", "gt": "ԳՏ կոդ"}
+KIND_LBL = {"vendor": "Մատակարար", "keyword": "Բանալի բառ", "gt": "ԳՏ կոդ", "fuzzy": "Մոտավոր (տառասխալներով)"}
 MATCH_LBL = {"contains": "պարունակում է", "word": "բառասկիզբ", "exact": "ճշգրիտ"}
 LAYER_LBL = {"override": "✍️ Ձեռքով", "user": "🧠 Ձեր կանոն", "starter": "⚙️ Մեկնարկային", "name": "👤 Անուն",
              "none": "❓ Չդասակարգված"}
@@ -63,8 +63,9 @@ def _save_queue_item(store: RulesStore, h: str, vendor: str, purpose: str, fps: 
                  note=f"Սովորել է ստուգման էջից · {purpose[:60]}")
     for fp in fps:
         store.set_override(fp, group, {"vendor": vendor, "purpose": purpose}, save=False)
-    store.save("learn", f"{mode}:{pattern} → {group} ({len(fps)} rows)")
+    store.save("learn", f"{mode}:{pattern} → {group} ({len(fps)} rows)")  # local + GitHub + Dropbox
     ss.pop(f"qerr_{h}", None)
+    ss.pop("_classified", None)  # re-classify on the rerun that follows this click: the item leaves the queue
     _toast(f"Պահպանված է՝ «{pattern}» → {C.group_label(group)}")
 
 
@@ -143,6 +144,7 @@ def _apply_audit_edits(store: RulesStore, ed_key: str, meta: list[dict], all_txn
         n += 1
     if n:
         store.save("audit", f"{n} rows fixed")
+        ss.pop("_classified", None)
         _toast(f"{n} տող ուղղվեց" + (" և կանոնների բազան թարմացվեց" if remember else ""))
     ss["audit_nonce"] = ss.get("audit_nonce", 0) + 1
 
@@ -225,8 +227,15 @@ def approval(store: RulesStore, rep: Report) -> None:
         st.rerun()
 
 
+def durability_note(store: RulesStore) -> None:
+    if not store.durable:
+        st.warning("⚠️ Մշտական պահոցը միացված չէ․ Streamlit Cloud-ի վերագործարկումից հետո սովորեցրած կանոնները կկորչեն։ "
+                   "Ավելացրեք GITHUB_TOKEN և GITHUB_REPO (կամ Dropbox) secrets-ում։")
+
+
 def render_review(store: RulesStore, rep: Report, all_txns: pd.DataFrame) -> None:
     show_toast()
+    durability_note(store)
     scope = st.segmented_control("Շրջանակ", ["sel", "all"], default="sel", key="review_scope",
                                  format_func={"sel": "Ընտրված բրենդ և ժամանակաշրջան",
                                               "all": "Ամբողջ ֆայլը"}.get, label_visibility="collapsed") or "sel"
@@ -280,6 +289,7 @@ def _rb_from_view(v: pd.DataFrame) -> list[dict]:
 
 def render_rulebook(store: RulesStore, sample_txns: pd.DataFrame) -> None:
     show_toast()
+    durability_note(store)
     df = store.to_frame()
     n_user = int((df["origin"] == "user").sum()) if not df.empty else 0
     heading("Կանոնների բազա", f"{len(df)} կանոն · {n_user} ձեր սովորեցրած · {len(store.overrides)} ձեռքով ուղղված տող")
@@ -324,20 +334,26 @@ def render_rulebook(store: RulesStore, sample_txns: pd.DataFrame) -> None:
         store.replace_all(kept + _rb_from_view(edited), action="rulebook-edit")
         _toast("Կանոնների բազան պահպանված է")
         st.rerun()
-    b2.download_button("⬇️ Արտահանել .xlsx", store.export_xlsx(), file_name="cashflow_rules_backup.xlsx",
-                       width="stretch", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    with b2:
+        d1, d2 = st.columns(2, gap="small")
+        d1.download_button("⬇️ .xlsx", store.export_xlsx(), file_name="cashflow_rules_backup.xlsx", width="stretch",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="rb_dl_xlsx")
+        d2.download_button("⬇️ .json", store.export_json(), file_name="learned_rules.json", width="stretch",
+                           mime="application/json", key="rb_dl_json")
     if b3.button("↺ Վերականգնել մեկնարկային կանոնները", key="rb_restore", width="stretch"):
         n = store.seed_starters(STARTER_RULES, force=True, version=STARTER_VERSION)
         _toast(f"Վերականգնվել է {n} մեկնարկային կանոն")
         st.rerun()
 
-    with st.expander("⬆️ Ներմուծել կանոններ .xlsx ֆայլից"):
-        up = st.file_uploader("Կանոնների ֆայլ", type=["xlsx"], key="rb_import_file")
+    with st.expander("⬆️ Ներմուծել կանոններ (.json կամ .xlsx)"):
+        up = st.file_uploader("Կանոնների ֆայլ", type=["xlsx", "json"], key="rb_import_file")
         mode = st.radio("Ռեժիմ", ["merge", "replace"], horizontal=True, key="rb_import_mode",
                         format_func={"merge": "Միավորել (ըստ ID)", "replace": "Փոխարինել ամբողջը"}.get)
         if up is not None and st.button("Ներմուծել", key="rb_import_btn"):
             try:
-                n = store.import_xlsx(up.getvalue(), mode)
+                n = (store.import_json(up.getvalue(), mode) if up.name.lower().endswith(".json")
+                     else store.import_xlsx(up.getvalue(), mode))
+                st.session_state.pop("_classified", None)
                 _toast(f"Ներմուծվել է {n} կանոն")
                 st.rerun()
             except Exception as exc:
@@ -359,12 +375,10 @@ def render_rulebook(store: RulesStore, sample_txns: pd.DataFrame) -> None:
 
     with st.expander("🗂 Պահեստավորում և աուդիտի մատյան"):
         st.caption(f"JSON՝ `{store.json_path}` · SQLite՝ `{store.db_path}` · թարմացվել է՝ {store.updated_at or '—'}")
-        if store.sync.enabled:
-            st.caption(f"☁️ Dropbox համաժամեցում՝ միացված ({store.sync.path}) · {store.last_sync or '—'}"
-                       + (f" · ⚠️ {store.sync.last_error}" if store.sync.last_error else ""))
-        else:
-            st.warning("Dropbox համաժամեցումն անջատված է։ Streamlit Cloud-ը վերագործարկման ժամանակ ջնջում է տեղային ֆայլերը. "
-                       "ավելացրեք DROPBOX_REFRESH_TOKEN / APP_KEY / APP_SECRET secrets-ում կամ պարբերաբար արտահանեք .xlsx։")
+        st.caption(f"Բեռնվել է՝ {store.loaded_from}")
+        for line in store.sync_status():
+            st.caption("☁️ " + line)
+        durability_note(store)
         st.dataframe(store.changelog(), hide_index=True, width="stretch", height=240)
         if store.approvals:
             st.dataframe(pd.DataFrame(store.approvals)[["at", "brand", "periods", "rows", "unclassified", "note"]],
