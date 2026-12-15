@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:42:15",
+ "updated_at": "2026-12-15 14:42:30",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1969,6 +1969,22 @@
    "note": "Սովորել է ստուգման էջից · 2 բեռնատար մեքենա",
    "created_at": "2026-12-15 14:42:15",
    "updated_at": "2026-12-15 14:42:15"
+  },
+  {
+   "id": "u-272ae7cea3",
+   "kind": "keyword",
+   "pattern": "պահեստ գազ",
+   "group": "gas",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · պահեստ գազ",
+   "created_at": "2026-12-15 14:42:30",
+   "updated_at": "2026-12-15 14:42:30"
   }
  ],
  "overrides": {
@@ -2811,6 +2827,12 @@
    "at": "2026-12-15 14:42:15",
    "vendor": "",
    "purpose": "2 բեռնատար մեքենա"
+  },
+  "de58529dd96ed532": {
+   "group": "gas",
+   "at": "2026-12-15 14:42:30",
+   "vendor": "",
+   "purpose": "պահեստ գազ"
   }
  },
  "approvals": [
