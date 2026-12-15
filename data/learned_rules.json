@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:16:21",
+ "updated_at": "2026-12-15 11:16:35",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -833,6 +833,22 @@
    "note": "Սովորել է ստուգման էջից · մուտք Ակբայի հաշվվեհամարին",
    "created_at": "2026-12-15 11:16:21",
    "updated_at": "2026-12-15 11:16:21"
+  },
+  {
+   "id": "u-9c56effaf2",
+   "kind": "keyword",
+   "pattern": "մուտք քարտից",
+   "group": "internal",
+   "match": "contains",
+   "brand": "any",
+   "direction": "in",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · մուտք քարտից",
+   "created_at": "2026-12-15 11:16:35",
+   "updated_at": "2026-12-15 11:16:35"
   }
  ],
  "overrides": {
@@ -871,6 +887,24 @@
    "at": "2026-12-15 11:16:21",
    "vendor": "",
    "purpose": "մուտք Ակբայի հաշվվեհամարին"
+  },
+  "603d24054cfb9e12": {
+   "group": "internal",
+   "at": "2026-12-15 11:16:35",
+   "vendor": "",
+   "purpose": "մուտք քարտից"
+  },
+  "d53b653a1e318015": {
+   "group": "internal",
+   "at": "2026-12-15 11:16:35",
+   "vendor": "",
+   "purpose": "մուտք քարտից"
+  },
+  "5c25ff45223069cb": {
+   "group": "internal",
+   "at": "2026-12-15 11:16:35",
+   "vendor": "",
+   "purpose": "մուտք քարտից"
   }
  },
  "approvals": [],
