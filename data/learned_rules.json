@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:49:07",
+ "updated_at": "2026-12-15 14:49:56",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2417,6 +2417,22 @@
    "note": "Սովորել է ստուգման էջից · առաքման գումար/Երևան սիթի",
    "created_at": "2026-12-15 14:49:07",
    "updated_at": "2026-12-15 14:49:07"
+  },
+  {
+   "id": "u-26f04ece8e",
+   "kind": "keyword",
+   "pattern": "սոդա",
+   "group": "cogs",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · սոդա",
+   "created_at": "2026-12-15 14:49:56",
+   "updated_at": "2026-12-15 14:49:56"
   }
  ],
  "overrides": {
@@ -3445,6 +3461,12 @@
    "at": "2026-12-15 14:49:07",
    "vendor": "",
    "purpose": "առաքման գումար/Երևան սիթի"
+  },
+  "f3c92b58a23ae5bc": {
+   "group": "cogs",
+   "at": "2026-12-15 14:49:56",
+   "vendor": "",
+   "purpose": "սոդա"
   }
  },
  "approvals": [
