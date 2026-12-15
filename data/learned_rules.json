@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:48:12",
+ "updated_at": "2026-12-15 14:48:23",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2337,6 +2337,22 @@
    "note": "Սովորել է ստուգման էջից · Անի սեփալանատեր",
    "created_at": "2026-12-15 14:48:12",
    "updated_at": "2026-12-15 14:48:12"
+  },
+  {
+   "id": "u-78b06f0a30",
+   "kind": "keyword",
+   "pattern": "սպիրրտ",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · սպիրրտ",
+   "created_at": "2026-12-15 14:48:23",
+   "updated_at": "2026-12-15 14:48:23"
   }
  ],
  "overrides": {
@@ -3335,6 +3351,12 @@
    "at": "2026-12-15 14:48:12",
    "vendor": "",
    "purpose": "Անի սեփալանատեր"
+  },
+  "75724ed24484cf81": {
+   "group": "supplies",
+   "at": "2026-12-15 14:48:23",
+   "vendor": "",
+   "purpose": "սպիրրտ"
   }
  },
  "approvals": [
