@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:18:05",
+ "updated_at": "2026-12-15 11:18:18",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -961,6 +961,22 @@
    "note": "Սովորել է ստուգման էջից · կաֆելի տեղադրում,",
    "created_at": "2026-12-15 11:18:05",
    "updated_at": "2026-12-15 11:18:05"
+  },
+  {
+   "id": "u-7f9831b61c",
+   "kind": "keyword",
+   "pattern": "մուտք նաննի դրամարկղ",
+   "group": "borrowings",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · մուտք Նաննի դրամարկղ",
+   "created_at": "2026-12-15 11:18:18",
+   "updated_at": "2026-12-15 11:18:18"
   }
  ],
  "overrides": {
@@ -1071,6 +1087,12 @@
    "at": "2026-12-15 11:18:05",
    "vendor": "",
    "purpose": "կաֆելի տեղադրում,"
+  },
+  "69a07edeb6ab056e": {
+   "group": "borrowings",
+   "at": "2026-12-15 11:18:18",
+   "vendor": "",
+   "purpose": "մուտք Նաննի դրամարկղ"
   }
  },
  "approvals": [],
