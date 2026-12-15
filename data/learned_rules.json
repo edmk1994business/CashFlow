@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:22:22",
+ "updated_at": "2026-12-15 11:22:31",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1377,6 +1377,22 @@
    "note": "Սովորել է ստուգման էջից · սեղանների տեղափոխման գումար",
    "created_at": "2026-12-15 11:22:22",
    "updated_at": "2026-12-15 11:22:22"
+  },
+  {
+   "id": "u-3cbfd946f5",
+   "kind": "keyword",
+   "pattern": "հատակի կլեյ",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · հատակի կլեյ",
+   "created_at": "2026-12-15 11:22:31",
+   "updated_at": "2026-12-15 11:22:31"
   }
  ],
  "overrides": {
@@ -1661,6 +1677,12 @@
    "at": "2026-12-15 11:22:22",
    "vendor": "",
    "purpose": "սեղանների տեղափոխման գումար"
+  },
+  "8673e919ee999bbe": {
+   "group": "supplies",
+   "at": "2026-12-15 11:22:31",
+   "vendor": "",
+   "purpose": "հատակի կլեյ"
   }
  },
  "approvals": [],
