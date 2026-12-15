@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:27:04",
+ "updated_at": "2026-12-15 11:27:11",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1521,6 +1521,22 @@
    "note": "Սովորել է ստուգման էջից · բեռնափոխադրում",
    "created_at": "2026-12-15 11:27:03",
    "updated_at": "2026-12-15 11:27:04"
+  },
+  {
+   "id": "u-1fc6b96a57",
+   "kind": "keyword",
+   "pattern": "թթի դոշաբ",
+   "group": "cogs",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · թթի դոշաբ",
+   "created_at": "2026-12-15 11:27:11",
+   "updated_at": "2026-12-15 11:27:11"
   }
  ],
  "overrides": {
@@ -1865,6 +1881,12 @@
    "at": "2026-12-15 11:27:04",
    "vendor": "",
    "purpose": "բեռնափոխադրում"
+  },
+  "9a98c5c5dc085b19": {
+   "group": "cogs",
+   "at": "2026-12-15 11:27:11",
+   "vendor": "",
+   "purpose": "թթի դոշաբ"
   }
  },
  "approvals": [],
