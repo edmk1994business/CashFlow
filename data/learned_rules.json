@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:19:54",
+ "updated_at": "2026-12-15 11:20:02",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1121,6 +1121,22 @@
    "note": "Սովորել է ստուգման էջից · գլոբբինգից սիչուան պղպղեղի և վոկի ավելների բեռնափոխադրման  գ",
    "created_at": "2026-12-15 11:19:54",
    "updated_at": "2026-12-15 11:19:54"
+  },
+  {
+   "id": "u-7bb4e9525d",
+   "kind": "keyword",
+   "pattern": "գործընկերներ նվեր yandex",
+   "group": "representation",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · գործընկերներ նվեր/yandex",
+   "created_at": "2026-12-15 11:20:02",
+   "updated_at": "2026-12-15 11:20:02"
   }
  ],
  "overrides": {
@@ -1309,6 +1325,12 @@
    "at": "2026-12-15 11:19:54",
    "vendor": "",
    "purpose": "գլոբբինգից սիչուան պղպղեղի և վոկի ավելների բեռնափոխադրման  գումար"
+  },
+  "3970bc80207b0286": {
+   "group": "representation",
+   "at": "2026-12-15 11:20:02",
+   "vendor": "",
+   "purpose": "գործընկերներ նվեր/yandex"
   }
  },
  "approvals": [],
