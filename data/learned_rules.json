@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:48:34",
+ "updated_at": "2026-12-15 14:48:44",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2369,6 +2369,22 @@
    "note": "Սովորել է ստուգման էջից · գազի բալոն",
    "created_at": "2026-12-15 14:48:34",
    "updated_at": "2026-12-15 14:48:34"
+  },
+  {
+   "id": "u-178cf44060",
+   "kind": "keyword",
+   "pattern": "սկոչ",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · սկոչ",
+   "created_at": "2026-12-15 14:48:44",
+   "updated_at": "2026-12-15 14:48:44"
   }
  ],
  "overrides": {
@@ -3379,6 +3395,12 @@
    "at": "2026-12-15 14:48:34",
    "vendor": "",
    "purpose": "գազի բալոն"
+  },
+  "e910e87cce9f473e": {
+   "group": "supplies",
+   "at": "2026-12-15 14:48:44",
+   "vendor": "",
+   "purpose": "սկոչ"
   }
  },
  "approvals": [
