@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:45:45",
+ "updated_at": "2026-12-15 14:45:59",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2161,6 +2161,22 @@
    "note": "Սովորել է ստուգման էջից · արհեստավոր",
    "created_at": "2026-12-15 14:45:45",
    "updated_at": "2026-12-15 14:45:45"
+  },
+  {
+   "id": "u-64c267daa5",
+   "kind": "keyword",
+   "pattern": "կաթսայի ստուգում այց",
+   "group": "repairs",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · կաթսայի ստուգում/այց",
+   "created_at": "2026-12-15 14:45:59",
+   "updated_at": "2026-12-15 14:45:59"
   }
  ],
  "overrides": {
@@ -3093,6 +3109,12 @@
    "at": "2026-12-15 14:45:45",
    "vendor": "",
    "purpose": "արհեստավոր"
+  },
+  "44c876a07f000211": {
+   "group": "repairs",
+   "at": "2026-12-15 14:45:59",
+   "vendor": "",
+   "purpose": "կաթսայի ստուգում/այց"
   }
  },
  "approvals": [
