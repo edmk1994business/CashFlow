@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:45:21",
+ "updated_at": "2026-12-15 14:45:33",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2129,6 +2129,22 @@
    "note": "Սովորել է ստուգման էջից · սանտեխնիկի գումար",
    "created_at": "2026-12-15 14:45:21",
    "updated_at": "2026-12-15 14:45:21"
+  },
+  {
+   "id": "u-f7381113be",
+   "kind": "keyword",
+   "pattern": "ալկոսփրեյ",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · ալկոսփրեյ",
+   "created_at": "2026-12-15 14:45:33",
+   "updated_at": "2026-12-15 14:45:33"
   }
  ],
  "overrides": {
@@ -3049,6 +3065,12 @@
    "at": "2026-12-15 14:45:21",
    "vendor": "",
    "purpose": "սանտեխնիկի գումար"
+  },
+  "16b25dcda62cfe9e": {
+   "group": "supplies",
+   "at": "2026-12-15 14:45:33",
+   "vendor": "",
+   "purpose": "ալկոսփրեյ"
   }
  },
  "approvals": [
