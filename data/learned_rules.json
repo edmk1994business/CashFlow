@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:18:18",
+ "updated_at": "2026-12-15 11:18:26",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -977,6 +977,22 @@
    "note": "Սովորել է ստուգման էջից · մուտք Նաննի դրամարկղ",
    "created_at": "2026-12-15 11:18:18",
    "updated_at": "2026-12-15 11:18:18"
+  },
+  {
+   "id": "u-4c264b4ce9",
+   "kind": "keyword",
+   "pattern": "ալբերտ գուլքանյան",
+   "group": "salary",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · Ալբերտ Գուլքանյան",
+   "created_at": "2026-12-15 11:18:26",
+   "updated_at": "2026-12-15 11:18:26"
   }
  ],
  "overrides": {
@@ -1093,6 +1109,18 @@
    "at": "2026-12-15 11:18:18",
    "vendor": "",
    "purpose": "մուտք Նաննի դրամարկղ"
+  },
+  "55c18407ae535b6d": {
+   "group": "salary",
+   "at": "2026-12-15 11:18:26",
+   "vendor": "",
+   "purpose": "Ալբերտ Գուլքանյան"
+  },
+  "7a0d4d0c601fcdaa": {
+   "group": "salary",
+   "at": "2026-12-15 11:18:26",
+   "vendor": "",
+   "purpose": "Ալբերտ Գուլքանյան"
   }
  },
  "approvals": [],
