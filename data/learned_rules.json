@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:18:35",
+ "updated_at": "2026-12-15 11:18:44",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1009,6 +1009,22 @@
    "note": "Սովորել է ստուգման էջից · Մամյան Դմիտրի",
    "created_at": "2026-12-15 11:18:35",
    "updated_at": "2026-12-15 11:18:35"
+  },
+  {
+   "id": "u-3fddce984d",
+   "kind": "keyword",
+   "pattern": "ապրեսյան նունուֆար",
+   "group": "salary",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · Ապրեսյան Նունուֆար",
+   "created_at": "2026-12-15 11:18:44",
+   "updated_at": "2026-12-15 11:18:44"
   }
  ],
  "overrides": {
@@ -1149,6 +1165,18 @@
    "at": "2026-12-15 11:18:35",
    "vendor": "",
    "purpose": "Մամյան Դմիտրի"
+  },
+  "fcfb1a076ab0eb45": {
+   "group": "salary",
+   "at": "2026-12-15 11:18:44",
+   "vendor": "",
+   "purpose": "Ապրեսյան Նունուֆար"
+  },
+  "03f8a470722242f1": {
+   "group": "salary",
+   "at": "2026-12-15 11:18:44",
+   "vendor": "",
+   "purpose": "Ապրեսյան Նունուֆար"
   }
  },
  "approvals": [],
