@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:21:06",
+ "updated_at": "2026-12-15 11:21:18",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1249,6 +1249,22 @@
    "note": "Սովորել է ստուգման էջից · Անի սեփականատեր",
    "created_at": "2026-12-15 11:21:06",
    "updated_at": "2026-12-15 11:21:06"
+  },
+  {
+   "id": "u-ca5aa6dc15",
+   "kind": "keyword",
+   "pattern": "մալյարի աշխատանք",
+   "group": "repairs",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · մալյարի աշխատանք",
+   "created_at": "2026-12-15 11:21:18",
+   "updated_at": "2026-12-15 11:21:18"
   }
  ],
  "overrides": {
@@ -1485,6 +1501,12 @@
    "at": "2026-12-15 11:21:06",
    "vendor": "",
    "purpose": "Անի սեփականատեր"
+  },
+  "4f3ededd2c92ec64": {
+   "group": "repairs",
+   "at": "2026-12-15 11:21:18",
+   "vendor": "",
+   "purpose": "մալյարի աշխատանք"
   }
  },
  "approvals": [],
