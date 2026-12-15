@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:26:29",
+ "updated_at": "2026-12-15 11:26:38",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1489,6 +1489,22 @@
    "note": "Սովորել է ստուգման էջից · անկյունակ",
    "created_at": "2026-12-15 11:26:29",
    "updated_at": "2026-12-15 11:26:29"
+  },
+  {
+   "id": "u-aecf7fe40e",
+   "kind": "keyword",
+   "pattern": "տեռմինալի գումար",
+   "group": "bank_fees",
+   "match": "contains",
+   "brand": "any",
+   "direction": "in",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · տեռմինալի գումար",
+   "created_at": "2026-12-15 11:26:38",
+   "updated_at": "2026-12-15 11:26:38"
   }
  ],
  "overrides": {
@@ -1821,6 +1837,12 @@
    "at": "2026-12-15 11:26:29",
    "vendor": "",
    "purpose": "անկյունակ"
+  },
+  "4d39d0aca611d388": {
+   "group": "bank_fees",
+   "at": "2026-12-15 11:26:38",
+   "vendor": "",
+   "purpose": "տեռմինալի գումար"
   }
  },
  "approvals": [],
