@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 14:50:36",
+ "updated_at": "2026-12-15 14:50:46",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2481,6 +2481,22 @@
    "note": "Սովորել է ստուգման էջից · ջերմաչափ",
    "created_at": "2026-12-15 14:50:36",
    "updated_at": "2026-12-15 14:50:36"
+  },
+  {
+   "id": "u-5ab7bd00aa",
+   "kind": "keyword",
+   "pattern": "կախիչ",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · կախիչ",
+   "created_at": "2026-12-15 14:50:46",
+   "updated_at": "2026-12-15 14:50:46"
   }
  ],
  "overrides": {
@@ -3533,6 +3549,12 @@
    "at": "2026-12-15 14:50:36",
    "vendor": "",
    "purpose": "ջերմաչափ"
+  },
+  "f2247b4b30084316": {
+   "group": "supplies",
+   "at": "2026-12-15 14:50:46",
+   "vendor": "",
+   "purpose": "կախիչ"
   }
  },
  "approvals": [
