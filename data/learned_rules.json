@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15 11:18:55",
+ "updated_at": "2026-12-15 11:19:04",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -1041,6 +1041,22 @@
    "note": "Սովորել է ստուգման էջից · մաքրություւն/cleaning sevice",
    "created_at": "2026-12-15 11:18:55",
    "updated_at": "2026-12-15 11:18:55"
+  },
+  {
+   "id": "u-d823ec95d6",
+   "kind": "keyword",
+   "pattern": "մուտք ամերիայի քարտին",
+   "group": "internal",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · մուտք Ամերիայի քարտին",
+   "created_at": "2026-12-15 11:19:04",
+   "updated_at": "2026-12-15 11:19:04"
   }
  ],
  "overrides": {
@@ -1199,6 +1215,12 @@
    "at": "2026-12-15 11:18:55",
    "vendor": "",
    "purpose": "մաքրություւն/cleaning sevice"
+  },
+  "9bd7aedc6074b6ce": {
+   "group": "internal",
+   "at": "2026-12-15 11:19:04",
+   "vendor": "",
+   "purpose": "մուտք Ամերիայի քարտին"
   }
  },
  "approvals": [],
