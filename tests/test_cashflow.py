@@ -53,7 +53,11 @@ def test_cash_dates_forward_filled(data):
     ("Ջուլիա աշխատավարձ", "", "cash", -1, "salary"),
     ("կանխիկ առևտուր", "", "cash", 1, "sales"),
     ("Yandex Eats payout", "ՅԱՆԴԵՔՍ", "bank", 1, "sales"),
-    ("Փոխառության վերադարձ", "Նանի ՍՊԸ", "bank", 1, "loan_return_in"),
+    ("Փոխառության վերադարձ", "Նանի ՍՊԸ", "bank", 1, "borrowings"),
+    ("մուտք դրակարկ", "", "cash", 1, "internal"),           # typo-tolerant
+    ("պոմիդոր 3կգ", "", "cash", -1, "cogs"),
+    ("ժավել", "", "cash", -1, "supplies"),
+    ("փոխառնություն", "", "cash", 1, "borrowings"),
     ("Հաշվի համալրում", "«ՆԱՆԻ» ՍՊԸ", "bank", 1, "internal"),
     ("փոխանցում իմ հաշիվների միջև", "", "bank", -1, "internal"),
     ("Վերադարձ հարկատուի հաշվին", "ՀՀ Ֆինանսների նախարարություն", "bank", 1, "tax_refund"),
@@ -92,3 +96,44 @@ def test_unbranded_cash_sheet_inferred(data):
 def test_unknown_inflow_in_queue(cdf):
     q = K.unrecognized_queue(cdf)
     assert {"in", "out"} <= set(q["direction"])
+
+
+def test_standalone_person_name_is_salary():
+    import pandas as pd
+    df = pd.DataFrame([{"brand": "chinatown", "source": "cash", "vendor": "", "purpose": p, "cls": "", "gt": "",
+                        "amount": -10.0, "fingerprint": p} for p in ("Մելինե", "Սուրեն Պետրոսյան", "նվեր հյուրին")])
+    assert K.classify(df, K.STARTER_RULES, {})["group"].tolist() == ["salary", "salary", "unclassified"]
+
+
+def test_rules_survive_reboot_via_github(tmp_path, monkeypatch):
+    """Local disk wiped (Streamlit Cloud reboot): rules come back from the GitHub copy."""
+    import base64, json
+    from cashflow import rules_store as RS
+    files = {}
+
+    class R:
+        def __init__(self, code, js=None):
+            self.status_code, self._js = code, js or {}
+        def json(self):
+            return self._js
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise RuntimeError(self.status_code)
+
+    def get(url, params=None, headers=None, timeout=None):
+        if "/contents/" in url:
+            return R(200, files["f"]) if "f" in files else R(404)
+        return R(200, {"default_branch": "main", "object": {"sha": "x"}})
+
+    def put(url, headers=None, json=None, timeout=None):
+        files["f"] = {"content": json["content"], "sha": "s"}
+        return R(200, {"content": {"sha": "s"}})
+
+    monkeypatch.setattr(RS.requests, "get", get)
+    monkeypatch.setattr(RS.requests, "put", put)
+    monkeypatch.setattr(RS.requests, "post", lambda *a, **k: R(201))
+    sec = {"GITHUB_TOKEN": "t", "GITHUB_REPO": "o/r"}
+    a = RS.RulesStore(tmp_path / "a" / "learned_rules.json", tmp_path / "a" / "r.db", syncs=[RS.GitHubSync(sec)])
+    a.upsert("vendor", "Նոր Մատակարար", "service")
+    b = RS.RulesStore(tmp_path / "b" / "learned_rules.json", tmp_path / "b" / "r.db", syncs=[RS.GitHubSync(sec)])
+    assert any(r["pattern"] == "Նոր Մատակարար" for r in b.rules) and b.loaded_from == "GitHub"
