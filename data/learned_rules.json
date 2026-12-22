@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22 10:58:49",
+ "updated_at": "2026-12-22 10:59:00",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2929,6 +2929,22 @@
    "note": "Սովորել է ստուգման էջից · անձնկազմի սուրւճ",
    "created_at": "2026-12-22 10:58:49",
    "updated_at": "2026-12-22 10:58:49"
+  },
+  {
+   "id": "u-5f7ea8776a",
+   "kind": "keyword",
+   "pattern": "տերմինալի վճար",
+   "group": "bank_fees",
+   "match": "contains",
+   "brand": "any",
+   "direction": "in",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · տերմինալի վճար",
+   "created_at": "2026-12-22 10:59:00",
+   "updated_at": "2026-12-22 10:59:00"
   }
  ],
  "overrides": {
@@ -4323,6 +4339,12 @@
    "at": "2026-12-22 10:58:49",
    "vendor": "",
    "purpose": "անձնկազմի սուրւճ"
+  },
+  "e02e238d58546945": {
+   "group": "bank_fees",
+   "at": "2026-12-22 10:59:00",
+   "vendor": "",
+   "purpose": "տերմինալի վճար"
   }
  },
  "approvals": [
