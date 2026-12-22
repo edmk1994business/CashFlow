@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22 10:59:00",
+ "updated_at": "2026-12-22 10:59:19",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2945,6 +2945,22 @@
    "note": "Սովորել է ստուգման էջից · տերմինալի վճար",
    "created_at": "2026-12-22 10:59:00",
    "updated_at": "2026-12-22 10:59:00"
+  },
+  {
+   "id": "u-13df6b484d",
+   "kind": "keyword",
+   "pattern": "ստեպլեի միջուկ",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · ստեպլեի. Միջուկ",
+   "created_at": "2026-12-22 10:59:19",
+   "updated_at": "2026-12-22 10:59:19"
   }
  ],
  "overrides": {
@@ -4345,6 +4361,12 @@
    "at": "2026-12-22 10:59:00",
    "vendor": "",
    "purpose": "տերմինալի վճար"
+  },
+  "02b19a97880c6d0d": {
+   "group": "supplies",
+   "at": "2026-12-22 10:59:19",
+   "vendor": "",
+   "purpose": "ստեպլեի. Միջուկ"
   }
  },
  "approvals": [
