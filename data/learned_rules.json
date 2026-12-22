@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22 10:58:36",
+ "updated_at": "2026-12-22 10:58:49",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2913,6 +2913,22 @@
    "note": "Սովորել է ստուգման էջից · անձնակազմի սոււրճ",
    "created_at": "2026-12-22 10:58:36",
    "updated_at": "2026-12-22 10:58:36"
+  },
+  {
+   "id": "u-8da4b2317f",
+   "kind": "keyword",
+   "pattern": "անձնկազմի սուրւճ",
+   "group": "staff_meals",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · անձնկազմի սուրւճ",
+   "created_at": "2026-12-22 10:58:49",
+   "updated_at": "2026-12-22 10:58:49"
   }
  ],
  "overrides": {
@@ -4301,6 +4317,12 @@
    "at": "2026-12-22 10:58:36",
    "vendor": "",
    "purpose": "անձնակազմի սոււրճ"
+  },
+  "ca563f62afd2c796": {
+   "group": "staff_meals",
+   "at": "2026-12-22 10:58:49",
+   "vendor": "",
+   "purpose": "անձնկազմի սուրւճ"
   }
  },
  "approvals": [
