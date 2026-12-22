@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22 10:57:39",
+ "updated_at": "2026-12-22 10:57:49",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2849,6 +2849,22 @@
    "note": "Սովորել է ստուգման էջից · համատչրոււթյան գումա",
    "created_at": "2026-12-22 10:57:39",
    "updated_at": "2026-12-22 10:57:39"
+  },
+  {
+   "id": "u-31dd7f00dc",
+   "kind": "keyword",
+   "pattern": "բանվորներ",
+   "group": "repairs",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · բանվորներ",
+   "created_at": "2026-12-22 10:57:49",
+   "updated_at": "2026-12-22 10:57:49"
   }
  ],
  "overrides": {
@@ -4213,6 +4229,12 @@
    "at": "2026-12-22 10:57:39",
    "vendor": "",
    "purpose": "համատչրոււթյան գումա"
+  },
+  "a7a201c79b0b7e91": {
+   "group": "repairs",
+   "at": "2026-12-22 10:57:49",
+   "vendor": "",
+   "purpose": "բանվորներ"
   }
  },
  "approvals": [
