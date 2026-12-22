@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22 10:59:30",
+ "updated_at": "2026-12-22 10:59:41",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2977,6 +2977,22 @@
    "note": "Սովորել է ստուգման էջից · առաքում",
    "created_at": "2026-12-22 10:59:30",
    "updated_at": "2026-12-22 10:59:30"
+  },
+  {
+   "id": "u-f010f816f6",
+   "kind": "keyword",
+   "pattern": "ազոլիտ",
+   "group": "supplies",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · ազոլիտ",
+   "created_at": "2026-12-22 10:59:41",
+   "updated_at": "2026-12-22 10:59:41"
   }
  ],
  "overrides": {
@@ -4389,6 +4405,12 @@
    "at": "2026-12-22 10:59:30",
    "vendor": "",
    "purpose": "առաքում"
+  },
+  "a5f77ee089b387ca": {
+   "group": "supplies",
+   "at": "2026-12-22 10:59:41",
+   "vendor": "",
+   "purpose": "ազոլիտ"
   }
  },
  "approvals": [
