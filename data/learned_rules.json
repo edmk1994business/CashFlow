@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22 10:55:30",
+ "updated_at": "2026-12-22 10:55:47",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2705,6 +2705,22 @@
    "note": "Սովորել է ստուգման էջից · դեկորի հատվածի ծաեր+ տեղափոխում",
    "created_at": "2026-12-22 10:55:30",
    "updated_at": "2026-12-22 10:55:30"
+  },
+  {
+   "id": "u-5fa7242064",
+   "kind": "keyword",
+   "pattern": "անձնակազմի ընթրիք",
+   "group": "staff_meals",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · անձնակազմի ընթրիք",
+   "created_at": "2026-12-22 10:55:47",
+   "updated_at": "2026-12-22 10:55:47"
   }
  ],
  "overrides": {
@@ -3991,6 +4007,12 @@
    "at": "2026-12-22 10:55:30",
    "vendor": "",
    "purpose": "դեկորի հատվածի ծաեր+ տեղափոխում"
+  },
+  "406878d902335c42": {
+   "group": "staff_meals",
+   "at": "2026-12-22 10:55:47",
+   "vendor": "",
+   "purpose": "անձնակազմի ընթրիք"
   }
  },
  "approvals": [
