@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22 10:54:55",
+ "updated_at": "2026-12-22 10:55:07",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2657,6 +2657,22 @@
    "note": "Սովորել է ստուգման էջից · դիզայնի աշխատանք կախովվի ճյուղեր",
    "created_at": "2026-12-22 10:54:55",
    "updated_at": "2026-12-22 10:54:55"
+  },
+  {
+   "id": "u-be73eb543c",
+   "kind": "keyword",
+   "pattern": "մուտք նաննիի դրամարկղ",
+   "group": "borrowings",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · մուտք Նաննիի դրամարկղ",
+   "created_at": "2026-12-22 10:55:07",
+   "updated_at": "2026-12-22 10:55:07"
   }
  ],
  "overrides": {
@@ -3925,6 +3941,12 @@
    "at": "2026-12-22 10:54:55",
    "vendor": "",
    "purpose": "դիզայնի աշխատանք կախովվի ճյուղեր"
+  },
+  "12e69bfea5f30f6c": {
+   "group": "borrowings",
+   "at": "2026-12-22 10:55:07",
+   "vendor": "",
+   "purpose": "մուտք Նաննիի դրամարկղ"
   }
  },
  "approvals": [
