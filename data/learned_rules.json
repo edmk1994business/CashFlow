@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22 10:55:18",
+ "updated_at": "2026-12-22 10:55:30",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2689,6 +2689,22 @@
    "note": "Սովորել է ստուգման էջից · ցեմենտ/Կոմիտաս China/",
    "created_at": "2026-12-22 10:55:18",
    "updated_at": "2026-12-22 10:55:18"
+  },
+  {
+   "id": "u-75daf00a4a",
+   "kind": "keyword",
+   "pattern": "դեկորի հատվածի ծաեր տեղափոխում",
+   "group": "marketing",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · դեկորի հատվածի ծաեր+ տեղափոխում",
+   "created_at": "2026-12-22 10:55:30",
+   "updated_at": "2026-12-22 10:55:30"
   }
  ],
  "overrides": {
@@ -3969,6 +3985,12 @@
    "at": "2026-12-22 10:55:18",
    "vendor": "",
    "purpose": "ցեմենտ/Կոմիտաս China/"
+  },
+  "01d93556a000aef6": {
+   "group": "marketing",
+   "at": "2026-12-22 10:55:30",
+   "vendor": "",
+   "purpose": "դեկորի հատվածի ծաեր+ տեղափոխում"
   }
  },
  "approvals": [
