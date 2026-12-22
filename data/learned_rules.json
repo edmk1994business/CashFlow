@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22 10:57:03",
+ "updated_at": "2026-12-22 10:57:16",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2817,6 +2817,22 @@
    "note": "Սովորել է ստուգման էջից · քարտից քարտ փոխանցման գումար",
    "created_at": "2026-12-22 10:57:03",
    "updated_at": "2026-12-22 10:57:03"
+  },
+  {
+   "id": "u-071da1c589",
+   "kind": "keyword",
+   "pattern": "հավի ատվալ արման",
+   "group": "other_income",
+   "match": "contains",
+   "brand": "any",
+   "direction": "in",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · 10կգ հավի ատվալ/Արման",
+   "created_at": "2026-12-22 10:57:16",
+   "updated_at": "2026-12-22 10:57:16"
   }
  ],
  "overrides": {
@@ -4163,6 +4179,12 @@
    "at": "2026-12-22 10:57:03",
    "vendor": "",
    "purpose": "քարտից քարտ փոխանցման գումար"
+  },
+  "d66bd69a420452ba": {
+   "group": "other_income",
+   "at": "2026-12-22 10:57:16",
+   "vendor": "",
+   "purpose": "10կգ հավի ատվալ/Արման"
   }
  },
  "approvals": [
