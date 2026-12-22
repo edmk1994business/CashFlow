@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22 10:55:07",
+ "updated_at": "2026-12-22 10:55:18",
  "rules": [
   {
    "id": "s-pos-gt",
@@ -2673,6 +2673,22 @@
    "note": "Սովորել է ստուգման էջից · մուտք Նաննիի դրամարկղ",
    "created_at": "2026-12-22 10:55:07",
    "updated_at": "2026-12-22 10:55:07"
+  },
+  {
+   "id": "u-f7204e9846",
+   "kind": "keyword",
+   "pattern": "ցեմենտ կոմիտաս china",
+   "group": "capex",
+   "match": "contains",
+   "brand": "any",
+   "direction": "out",
+   "source": "any",
+   "priority": 10,
+   "origin": "user",
+   "active": true,
+   "note": "Սովորել է ստուգման էջից · ցեմենտ/Կոմիտաս China/",
+   "created_at": "2026-12-22 10:55:18",
+   "updated_at": "2026-12-22 10:55:18"
   }
  ],
  "overrides": {
@@ -3947,6 +3963,12 @@
    "at": "2026-12-22 10:55:07",
    "vendor": "",
    "purpose": "մուտք Նաննիի դրամարկղ"
+  },
+  "2a68edb3987d6bf5": {
+   "group": "capex",
+   "at": "2026-12-22 10:55:18",
+   "vendor": "",
+   "purpose": "ցեմենտ/Կոմիտաս China/"
   }
  },
  "approvals": [
